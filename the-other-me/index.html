@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE OTHER ME — Night Intake, Desk 3-C</title>
+<meta name="description" content="A 2D pixel-art psychological mystery. One night undercover at the Greyfield Bureau: as a DSI operative of THE VEIL, read the reports, call the people involved, analyze the evidence, dispatch field units — and file a disposition before 02:00.">
+<meta name="theme-color" content="#070706">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070706'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%23786a4d' stroke-width='2'/%3E%3Crect x='8' y='12' width='6' height='3' fill='%23e8e0cc'/%3E%3Crect x='18' y='12' width='6' height='3' fill='%23a79e88'/%3E%3Crect x='15' y='8' width='2' height='16' fill='%23b8644a'/%3E%3Crect x='11' y='20' width='10' height='2' fill='%23a79e80'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/Handjet-Arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/game.css?v=27">
+</head>
+<body>
+<a class="skip-link" href="#viewRoot" data-i18n="Skip to main content">Skip to main content</a>
+
+<div id="app" class="app" data-view="desk">
+  <header class="topbar">
+    <div class="brand" title="THE OTHER ME">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="brand-text">
+        <strong data-i18n="THE GREYFIELD BUREAU">THE GREYFIELD BUREAU</strong>
+        <small data-i18n="NIGHT INTAKE · DESK 3-C">NIGHT INTAKE · DESK 3-C</small>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Terminal sections" data-i18n-aria="Terminal sections">
+      <button class="tab" type="button" data-action="nav" data-view="desk" title="Your desk (1)" data-i18n-title="Your desk (1)">
+        <span class="tab-ico" aria-hidden="true">▣</span><span class="tab-txt" data-i18n="DESK">DESK</span>
+      </button>
+      <button class="tab" type="button" data-action="nav" data-view="case" title="Case file" data-i18n-title="Case file">
+        <span class="tab-ico" aria-hidden="true">▤</span><span class="tab-txt" data-i18n="CASE FILE">CASE FILE</span>
+      </button>
+      <button class="tab" type="button" data-action="nav" data-view="dispatch" title="Dispatch map" data-i18n-title="Dispatch map">
+        <span class="tab-ico" aria-hidden="true">⌖</span><span class="tab-txt" data-i18n="DISPATCH">DISPATCH</span><span class="tab-badge" data-badge="dispatch" hidden>0</span>
+      </button>
+      <button class="tab" type="button" data-action="nav" data-view="phone" title="Interviews" data-i18n-title="Interviews">
+        <span class="tab-ico" aria-hidden="true">☎</span><span class="tab-txt" data-i18n="PHONE">PHONE</span><span class="tab-badge" data-badge="phone" hidden>0</span>
+      </button>
+      <button class="tab" type="button" data-action="nav" data-view="evidence" title="Evidence analysis" data-i18n-title="Evidence analysis">
+        <span class="tab-ico" aria-hidden="true">◈</span><span class="tab-txt" data-i18n="EVIDENCE">EVIDENCE</span><span class="tab-badge" data-badge="evidence" hidden>0</span>
+      </button>
+      <button class="tab" type="button" data-action="nav" data-view="inbox" title="Inbox" data-i18n-title="Inbox">
+        <span class="tab-ico" aria-hidden="true">✉</span><span class="tab-txt" data-i18n="INBOX">INBOX</span><span class="tab-badge" data-badge="inbox" hidden>0</span>
+      </button>
+    </nav>
+
+    <div class="clockbox">
+      <div class="clock-line">
+        <span class="clock-label" data-i18n="SHIFT">SHIFT</span>
+        <span id="clockText" class="clock-time" aria-live="off">21:05</span>
+      </div>
+      <div class="shift-bar" aria-hidden="true"><i id="shiftFill"></i></div>
+      <button class="icon-btn menu-btn" type="button" data-action="menu" id="btnMenu" aria-label="Shift menu" title="Shift menu" data-i18n-aria="Shift menu" data-i18n-title="Shift menu">
+        <span class="menu-ico" aria-hidden="true">≡</span><span class="menu-txt" data-i18n="MENU">MENU</span>
+      </button>
+    </div>
+
+    <div class="chrome-aux" hidden aria-hidden="true">
+      <button class="icon-btn" type="button" data-action="sound" id="btnSound" tabindex="-1">♪</button>
+      <button class="icon-btn" type="button" data-action="help" id="btnHelp" tabindex="-1">?</button>
+      <span id="hintBar" class="bottom-hint"></span>
+    </div>
+  </header>
+
+  <main id="viewRoot" class="view-root" tabindex="-1"></main>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+<div id="modalRoot" class="modal-root"></div>
+<div id="fx" class="fx" aria-hidden="true">
+  <div class="fx-fog fx-fog--a"></div>
+  <div class="fx-fog fx-fog--b"></div>
+  <div class="fx-fog fx-fog--c"></div>
+  <div class="fx-scan"></div>
+  <div class="fx-vignette"></div>
+  <div class="fx-glitch" id="fxGlitch"></div>
+</div>
+
+<noscript>
+  <div style="padding:2rem;color:#e6dcc6;background:#070706;font-family:monospace">THE OTHER ME needs JavaScript enabled to run. Please turn it on and reload.<br>برای اجرای THE OTHER ME باید جاوااسکریپت فعال باشد. لطفاً آن را روشن کنید و صفحه را دوباره بارگذاری کنید.</div>
+</noscript>
+
+<script src="js/data.js?v=7"></script>
+<script src="js/data-fa-1.js?v=2"></script>
+<script src="js/data-fa-2.js?v=2"></script>
+<script src="js/data-fa-3.js?v=2"></script>
+<script src="js/data-fa-4.js?v=5"></script>
+<script src="js/ui-fa-1.js?v=5"></script>
+<script src="js/ui-fa-2.js?v=3"></script>
+<script src="js/ui-fa-3.js?v=9"></script>
+<script src="js/i18n.js?v=2"></script>
+<script src="js/audio.js?v=9"></script>
+<script src="js/art.js?v=5"></script>
+<script src="js/art-people.js?v=5"></script>
+<script src="js/art-office.js?v=6"></script>
+<script src="js/art-reports.js?v=5"></script>
+<script src="js/art-evidence.js?v=6"></script>
+<script src="js/game.js?v=5"></script>
+<script src="js/ui.js?v=24"></script>
+<script src="/tracker.js?v=1" defer></script>
+</body>
+</html>

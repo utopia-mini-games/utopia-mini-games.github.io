@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utopia mini games</title>
+  <meta name="description" content="Utopia mini games؛ مجموعه‌ای از بازی‌های کوتاه مرورگری. ATOMRISE (Early Access)، کلیدِ هیچ، بلند آسمان و THE OTHER ME.">
+  <meta name="theme-color" content="#0a0b0c">
+  <meta property="og:title" content="Utopia mini games">
+  <meta property="og:description" content="بازی‌های کوتاه برای مرورگر. ATOMRISE (Early Access)، کلیدِ هیچ، بلند آسمان و THE OTHER ME.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/kelid-hich-hero.jpg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=23">
+</head>
+<body class="intro-lock">
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-inner">
+      <svg class="intro-mark" viewBox="40 20 142 164" role="img" aria-label="Utopia">
+        <defs>
+          <linearGradient id="introU" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="#f7f7f2"/>
+            <stop offset="0.55" stop-color="#cfd0c9"/>
+            <stop offset="1" stop-color="#878983"/>
+          </linearGradient>
+          <radialGradient id="introHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#c84534" stop-opacity="0.16"/>
+            <stop offset="0.55" stop-color="#c84534" stop-opacity="0.04"/>
+            <stop offset="1" stop-color="#c84534" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <circle class="intro-halo" cx="110" cy="106" r="104" fill="url(#introHalo)"/>
+
+        <path class="intro-u" d="M64 54 V122 A46 46 0 0 0 156 122 V54"
+              fill="none" stroke="url(#introU)" stroke-width="17" stroke-linecap="round"/>
+
+        <g class="intro-prop" style="--d:0.58s; --b:2.4s"
+           fill="none" stroke="#e9e9e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g class="prop-bob">
+            <path d="M48 41 V37 H56 L60 31 H72 L76 37 H80 V41"/>
+            <circle cx="55" cy="42.5" r="3.4"/>
+            <circle cx="73" cy="42.5" r="3.4"/>
+          </g>
+        </g>
+
+        <g transform="translate(148 38.5)">
+          <g class="intro-prop" style="--d:0.72s; --b:3.1s"
+             fill="none" stroke="#e9e9e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <g class="prop-bob">
+              <circle cx="0" cy="0" r="6.5"/>
+              <path d="M6.5 0 H26"/>
+              <path d="M18 0 v6"/>
+              <path d="M24 0 v5"/>
+            </g>
+          </g>
+        </g>
+
+        <g class="intro-prop" style="--d:0.86s; --b:3.8s"
+           fill="none" stroke="#e9e9e3" stroke-width="2" stroke-linejoin="round">
+          <g class="prop-bob">
+            <rect x="98" y="135" width="24" height="24" rx="6"/>
+            <circle cx="105" cy="142" r="1.5" fill="#e9e9e3" stroke="none"/>
+            <circle cx="110" cy="147" r="1.5" fill="#e9e9e3" stroke="none"/>
+            <circle cx="115" cy="152" r="1.5" fill="#e9e9e3" stroke="none"/>
+          </g>
+        </g>
+
+        <g class="intro-prop" style="--d:1s; --b:4.4s"
+           fill="none" stroke="#e9e9e3" stroke-width="2" stroke-linejoin="round">
+          <g class="prop-bob">
+            <path d="M129 92 C121.5 87 119 81.5 122 78.3 C124.3 75.9 128.2 76.6 129 79.4 C129.8 76.6 133.7 75.9 136 78.3 C139 81.5 136.5 87 129 92 Z"/>
+          </g>
+        </g>
+
+        <g class="intro-prop" style="--d:1.12s; --b:5.2s" fill="#c84534">
+          <g class="prop-bob">
+            <path d="M92 70 l1.3 4.4 4.4 1.3 -4.4 1.3 -1.3 4.4 -1.3 -4.4 -4.4 -1.3 4.4 -1.3z" stroke="none"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="intro-word">
+        <span class="w-name">Utopia</span>
+        <span class="w-tag">mini games</span>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <style>
+      .intro { display: none; }
+      body.intro-lock { overflow: auto; }
+    </style>
+  </noscript>
+
+  <script>
+    (function () {
+      var el = document.getElementById('intro');
+      if (!el) return;
+      var query = window.location.search || '';
+      var force = /[?&]intro=(1|hold)\b/.test(query);
+      var hold = /[?&]intro=hold\b/.test(query);
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var seen = false;
+      try { seen = sessionStorage.getItem('utopia:intro') === '1'; } catch (err) { /* private mode */ }
+
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        el.classList.add('is-done');
+        document.body.classList.remove('intro-lock');
+        el.setAttribute('aria-hidden', 'true');
+        try { sessionStorage.setItem('utopia:intro', '1'); } catch (err) { /* ignore */ }
+      }
+
+      if (hold) return;
+
+      if (!force && (seen || reduce)) {
+        finish();
+        return;
+      }
+
+      var timer = setTimeout(finish, reduce ? 900 : 2350);
+      el.addEventListener('pointerdown', function () {
+        clearTimeout(timer);
+        finish();
+      });
+      window.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
+          clearTimeout(timer);
+          finish();
+        }
+      }, { once: true });
+    })();
+  </script>
+
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="grain"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="logo" href="#top" aria-label="Utopia mini games — خانه">
+        <span class="logo-name">Utopia</span>
+        <span class="logo-tag">mini games</span>
+      </a>
+
+      <nav class="topnav" aria-label="ناوبری اصلی">
+        <a href="#games">بازی‌ها</a>
+        <a href="#ideas">ایده</a>
+        <a href="#about">درباره</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="social-icon" href="https://t.me/Utopiadotlr" target="_blank" rel="noopener"
+           aria-label="کانال تلگرام Utopia (تب جدید)" title="کانال تلگرام Utopia">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9.04 15.47 8.7 20.2c.48 0 .69-.21.94-.46l2.27-2.18 4.7 3.47c.86.48 1.47.23 1.7-.79L21.94 4.3c.28-1-.42-1.45-1.3-1.2L2.1 10.08c-1.24.49-1.22 1.18-.21 1.5l4.65 1.45 10.8-6.8c.5-.34.96-.15.58.19l-8.88 8.05z"/>
+          </svg>
+        </a>
+
+        <button class="avatar-chip" type="button" data-open="profile" hidden aria-label="پروفایل من">
+          <span class="avatar" data-header-avatar>U</span>
+        </button>
+
+        <button class="menu-toggle" type="button" id="menu-toggle"
+                aria-expanded="false" aria-controls="site-menu" aria-label="باز کردن منو">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-panel" id="site-menu" inert>
+      <div class="menu-identity">
+        <span class="avatar avatar-lg" data-menu-avatar>U</span>
+        <span class="menu-identity-text">
+          <span class="menu-identity-name" data-menu-name>مهمان</span>
+          <span class="menu-identity-note" data-menu-note>بدون حساب</span>
+        </span>
+      </div>
+
+      <div class="menu-list" data-menu-guest>
+        <button class="menu-item" type="button" data-open="profile">
+          <span class="menu-item-label">ساخت پروفایل</span>
+          <span class="menu-item-hint">نام و آواتار، بدون ثبت نام</span>
+        </button>
+        <button class="menu-item" type="button" data-open="signup">
+          <span class="menu-item-label">ثبت نام</span>
+          <span class="menu-item-hint">ساخت حساب روی این مرورگر</span>
+        </button>
+        <button class="menu-item" type="button" data-open="login">
+          <span class="menu-item-label">ورود</span>
+          <span class="menu-item-hint">ادامه با حساب قبلی</span>
+        </button>
+      </div>
+
+      <div class="menu-list" data-menu-member hidden>
+        <button class="menu-item" type="button" data-open="profile">
+          <span class="menu-item-label">پروفایل من</span>
+          <span class="menu-item-hint">نام و آواتار</span>
+        </button>
+        <button class="menu-item" type="button" data-action="logout">
+          <span class="menu-item-label">خروج از حساب</span>
+        </button>
+      </div>
+
+      <div class="menu-sep" aria-hidden="true"></div>
+
+      <div class="menu-list">
+        <a class="menu-item" href="#games"><span class="menu-item-label">بازی‌ها</span></a>
+        <a class="menu-item" href="#ideas"><span class="menu-item-label">موتور ایده و همکاری</span></a>
+        <a class="menu-item" href="#about"><span class="menu-item-label">درباره</span></a>
+        <a class="menu-item menu-item-telegram" href="https://t.me/Utopiadotlr" target="_blank" rel="noopener">
+          <span class="menu-item-label">کانال تلگرام</span>
+          <span class="menu-item-hint" dir="ltr">@Utopiadotlr</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="showcase shell" id="top" aria-labelledby="showcase-title">
+      <div class="showcase-grid">
+        <aside class="showcase-menu" aria-labelledby="showcase-title">
+          <div class="showcase-menu-head">
+            <span class="showcase-menu-kicker">Utopia / Showcase</span>
+            <h1 id="showcase-title">ویترین</h1>
+          </div>
+
+          <nav class="showcase-nav" aria-label="منوی ویترین">
+            <a class="is-active" href="#top" aria-current="true">
+              <span>ویترین</span>
+            </a>
+            <a href="#games">
+              <span>همهٔ بازی‌ها</span>
+              <span class="showcase-nav-meta">۴</span>
+            </a>
+            <a href="../one-more-floor/index.html?flat=0" target="_blank" rel="noopener">
+              <span dir="ltr">ATOMRISE</span>
+              <span class="showcase-nav-tag showcase-nav-tag--ea" dir="ltr">Early Access</span>
+            </a>
+            <a href="../boland-aseman/index.html" target="_blank" rel="noopener">
+              <span>بلند آسمان</span>
+              <span class="showcase-nav-meta">۱۰–۱۵ دقیقه</span>
+            </a>
+            <a href="../kelid-hich/index.html" target="_blank" rel="noopener">
+              <span>کلیدِ هیچ</span>
+              <span class="showcase-nav-meta">۵ دقیقه</span>
+            </a>
+            <a href="../the-other-me/index.html" target="_blank" rel="noopener">
+              <span dir="ltr">THE OTHER ME</span>
+              <span class="showcase-nav-meta">۱۵–۳۰ دقیقه</span>
+            </a>
+          </nav>
+
+          <div class="showcase-menu-foot">
+            <a href="#ideas">ایده و همکاری</a>
+            <a href="#about">درباره</a>
+            <a href="https://t.me/Utopiadotlr" target="_blank" rel="noopener">تلگرام</a>
+          </div>
+        </aside>
+
+        <div class="showcase-stage">
+          <div class="showcase-carousel" data-carousel aria-roledescription="carousel" aria-label="ویترین بازی‌ها">
+            <div class="carousel-track" data-carousel-track tabindex="0" aria-label="اسلایدهای بازی‌ها؛ با کلیدهای چپ و راست جابه‌جا شو">
+              <article class="carousel-slide carousel-slide--atomrise" data-slide data-title="ATOMRISE — Early Access"
+                       aria-roledescription="اسلاید" aria-label="۱ از ۴: ATOMRISE — Early Access">
+                <img class="slide-img" src="assets/atomrise-hero.jpg?v=2"
+                     alt="قهرمان ATOMRISE میان سکوهای نئونی برج فضای هسته‌ای"
+                     width="1600" height="900" fetchpriority="high">
+                <div class="slide-shade" aria-hidden="true"></div>
+                <div class="slide-body">
+                  <span class="slide-kicker"><span class="slide-dot" aria-hidden="true"></span>دسترسی زودهنگام · سه‌بعدی و دوبعدی</span>
+                  <h2 class="slide-title"><span dir="ltr">ATOMRISE <span class="ea-badge">Early Access</span></span></h2>
+                  <p class="slide-line">برج نئونی فضای هسته‌ای؛ چهار بازمانده، پنج منطقه و ۲۲۵ طبقه تا آزادی. حالت نمایش را خودت انتخاب کن.</p>
+                  <div class="slide-foot">
+                    <a class="btn btn-small" href="../one-more-floor/index.html?flat=0" target="_blank" rel="noopener"
+                       aria-label="ATOMRISE سه‌بعدی 3D (تب جدید)">
+                      <span>سه‌بعدی</span>
+                      <b class="mode-pill" dir="ltr">3D</b>
+                    </a>
+                    <a class="btn btn-small btn-ghost" href="../one-more-floor/index.html?flat=1" target="_blank" rel="noopener"
+                       aria-label="ATOMRISE دوبعدی 2D (تب جدید)">
+                      <span>دوبعدی</span>
+                      <b class="mode-pill" dir="ltr">2D</b>
+                    </a>
+                    <span class="slide-meta">آرکید صعود · ۲۲۵ طبقه</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="carousel-slide carousel-slide--boland" data-slide data-title="بلند آسمان"
+                       aria-roledescription="اسلاید" aria-label="۲ از ۴: بلند آسمان">
+                <img class="slide-img" src="assets/boland-aseman-hero.jpg?v=2"
+                     alt="جت بلند آسمان در غروب دریای شیشه، میان دشمنان و گلوله‌های نورانی"
+                     width="720" height="405" fetchpriority="high">
+                <div class="slide-shade" aria-hidden="true"></div>
+                <div class="slide-body">
+                  <span class="slide-kicker"><span class="slide-dot" aria-hidden="true"></span>شوتر پیکسلی</span>
+                  <h2 class="slide-title">بلند آسمان</h2>
+                  <p class="slide-line">سه ماموریت، سه جت، یک آسمان که همیشه بلند می‌ماند.</p>
+                  <div class="slide-foot">
+                    <a class="btn btn-small" href="../boland-aseman/index.html" target="_blank" rel="noopener"
+                       aria-label="بازی کن — بلند آسمان (تب جدید)">
+                      بازی کن
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13l10-6.5z"/></svg>
+                    </a>
+                    <span class="slide-meta">شوتر پیکسلی · ۱۰–۱۵ دقیقه</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="carousel-slide carousel-slide--kelid" data-slide data-title="کلیدِ هیچ"
+                       aria-roledescription="اسلاید" aria-label="۳ از ۴: کلیدِ هیچ">
+                <img class="slide-img" src="assets/kelid-hich-hero.jpg"
+                     alt="کلیدی زنگ‌زده در برابر خورشید نارنجی بر فراز تپه‌های تاریک"
+                     width="1600" height="900">
+                <div class="slide-shade" aria-hidden="true"></div>
+                <div class="slide-body">
+                  <span class="slide-kicker"><span class="slide-dot" aria-hidden="true"></span>داستان کوتاه</span>
+                  <h2 class="slide-title">کلیدِ هیچ</h2>
+                  <p class="slide-line">سه در. یک کلید. یک انتخاب که تا آخر با تو می‌ماند.</p>
+                  <div class="slide-foot">
+                    <a class="btn btn-small" href="../kelid-hich/index.html" target="_blank" rel="noopener"
+                       aria-label="بازی کن — کلیدِ هیچ (تب جدید)">
+                      بازی کن
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13l10-6.5z"/></svg>
+                    </a>
+                    <span class="slide-meta">داستانی · ۵ دقیقه</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="carousel-slide carousel-slide--otherme" data-slide data-title="THE OTHER ME"
+                       aria-roledescription="اسلاید" aria-label="۴ از ۴: THE OTHER ME">
+                <img class="slide-img" src="assets/the-other-me-hero.jpg"
+                     alt="اتاق شبانهٔ ادارهٔ گری‌فیلد؛ میز کار با ترمینال روشن، تختهٔ یادداشت‌ها و پنجرهٔ بارانی رو به شهر"
+                     width="1600" height="900" loading="lazy">
+                <div class="slide-shade" aria-hidden="true"></div>
+                <div class="slide-body">
+                  <span class="slide-kicker"><span class="slide-dot" aria-hidden="true"></span>معمای روان‌شناختی · یک شیفت شب</span>
+                  <h2 class="slide-title"><span dir="ltr">THE OTHER ME</span></h2>
+                  <div class="slide-foot">
+                    <a class="btn btn-small" href="../the-other-me/index.html" target="_blank" rel="noopener"
+                       aria-label="بازی کن — THE OTHER ME (تب جدید)">
+                      بازی کن
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13l10-6.5z"/></svg>
+                    </a>
+                    <span class="slide-meta">۱۵–۳۰ دقیقه</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="carousel-ui">
+              <div class="carousel-dots" data-carousel-dots></div>
+              <div class="carousel-arrows">
+                <button class="carousel-arrow" type="button" data-carousel-prev aria-label="اسلاید قبلی">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </button>
+                <button class="carousel-arrow" type="button" data-carousel-next aria-label="اسلاید بعدی">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="games shell" id="games" aria-labelledby="games-title">
+      <div class="section-head">
+        <h2 id="games-title" data-kicker="02 / Games">بازی‌ها</h2>
+        <span class="count">۴ بازی</span>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-tile game-tile--atomrise" aria-labelledby="atomrise-tile-title">
+          <span class="game-tile-art">
+            <img src="assets/atomrise-hero.jpg?v=2" alt="" width="1600" height="900" loading="lazy">
+          </span>
+          <div class="game-tile-body">
+            <span class="game-tile-top">
+              <span class="game-tile-title" id="atomrise-tile-title" dir="ltr">ATOMRISE <span class="ea-badge">Early Access</span></span>
+              <span class="game-tile-time">۲۲۵ طبقه</span>
+            </span>
+            <span class="game-tile-sub">آرکید صعود · پنج منطقه · چهار بازمانده</span>
+            <span class="game-tile-tags">
+              <span>برج نئونی</span>
+              <span>داستانی و بی‌پایان</span>
+              <span>فارسی و انگلیسی</span>
+            </span>
+            <span class="game-tile-actions">
+              <a class="btn btn-small" href="../one-more-floor/index.html?flat=0" target="_blank" rel="noopener"
+                 aria-label="ATOMRISE سه‌بعدی 3D را در تب جدید باز کن">
+                <span>سه‌بعدی</span>
+                <b class="mode-pill" dir="ltr">3D</b>
+              </a>
+              <a class="btn btn-small btn-ghost" href="../one-more-floor/index.html?flat=1" target="_blank" rel="noopener"
+                 aria-label="ATOMRISE دوبعدی 2D را در تب جدید باز کن">
+                <span>دوبعدی</span>
+                <b class="mode-pill" dir="ltr">2D</b>
+              </a>
+            </span>
+          </div>
+        </article>
+
+        <a class="game-tile game-tile--boland" href="../boland-aseman/index.html" target="_blank" rel="noopener"
+           aria-label="بازی بلند آسمان را در تب جدید باز کن">
+          <span class="game-tile-art">
+            <img src="assets/boland-aseman-hero.jpg?v=2" alt="" width="720" height="405" loading="lazy">
+          </span>
+          <span class="game-tile-body">
+            <span class="game-tile-top">
+              <span class="game-tile-title">بلند آسمان</span>
+              <span class="game-tile-time">۱۰–۱۵ دقیقه</span>
+            </span>
+            <span class="game-tile-sub">شوتر پیکسلی · سه ماموریت</span>
+            <span class="game-tile-tags">
+              <span>دریای شیشه</span>
+              <span>برج‌های نمک</span>
+              <span>شهر باد</span>
+            </span>
+          </span>
+          <span class="game-tile-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 5.5 8 12l7 6.5z"/></svg>
+          </span>
+        </a>
+
+        <a class="game-tile game-tile--kelid" href="../kelid-hich/index.html" target="_blank" rel="noopener"
+           aria-label="بازی کلیدِ هیچ را در تب جدید باز کن">
+          <span class="game-tile-art">
+            <img src="assets/kelid-hich-hero.jpg" alt="" width="1600" height="900" loading="lazy">
+          </span>
+          <span class="game-tile-body">
+            <span class="game-tile-top">
+              <span class="game-tile-title">کلیدِ هیچ</span>
+              <span class="game-tile-time">۵ دقیقه</span>
+            </span>
+            <span class="game-tile-sub">داستانی کوتاه · سه پایان</span>
+            <span class="game-tile-tags">
+              <span>سه در</span>
+              <span>یک انتخاب</span>
+            </span>
+          </span>
+          <span class="game-tile-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 5.5 8 12l7 6.5z"/></svg>
+          </span>
+        </a>
+
+        <a class="game-tile game-tile--otherme" href="../the-other-me/index.html" target="_blank" rel="noopener"
+           aria-label="بازی THE OTHER ME را در تب جدید باز کن">
+          <span class="game-tile-art">
+            <img src="assets/the-other-me-hero.jpg" alt="" width="1600" height="900" loading="lazy">
+          </span>
+          <span class="game-tile-body">
+            <span class="game-tile-top">
+              <span class="game-tile-title" dir="ltr">THE OTHER ME</span>
+              <span class="game-tile-time">۱۵–۳۰ دقیقه</span>
+            </span>
+            <span class="game-tile-sub">معمای روان‌شناختی · یک شیفت شب</span>
+            <span class="game-tile-tags">
+              <span>فارسی و انگلیسی</span>
+              <span>۷ پایان</span>
+              <span>پیکسل‌آرت ترسناک</span>
+            </span>
+          </span>
+          <span class="game-tile-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 5.5 8 12l7 6.5z"/></svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="about shell" id="about" aria-labelledby="about-title">
+      <h2 id="about-title" data-kicker="03 / About">درباره</h2>
+      <div class="about-body">
+        <p>Utopia mini games مجموعه‌ای از بازی‌های کوتاه و مستقل برای مرورگر است؛ بدون نصب و بدون تبلیغ. ساختن پروفایل اختیاری است و اطلاعاتش روی همین مرورگر می‌ماند.</p>
+        <a class="telegram-badge" href="https://t.me/Utopiadotlr" target="_blank" rel="noopener"
+           aria-label="ورود به کانال تلگرام Utopia (تب جدید)">
+          <span class="telegram-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M9.04 15.47 8.7 20.2c.48 0 .69-.21.94-.46l2.27-2.18 4.7 3.47c.86.48 1.47.23 1.7-.79L21.94 4.3c.28-1-.42-1.45-1.3-1.2L2.1 10.08c-1.24.49-1.22 1.18-.21 1.5l4.65 1.45 10.8-6.8c.5-.34.96-.15.58.19l-8.88 8.05z"/>
+            </svg>
+          </span>
+          <span class="telegram-badge-text">
+            <span class="telegram-badge-title">کانال تلگرام Utopia</span>
+            <span class="telegram-badge-handle" dir="ltr">@Utopiadotlr</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="ideas shell" id="ideas" aria-labelledby="ideas-title">
+      <div class="ideas-grid">
+        <div class="ideas-head">
+          <h2 id="ideas-title" data-kicker="04 / Ideas">موتور ایده و همکاری</h2>
+          <p>ایده، انتقاد یا پیشنهاد همکاری‌ات را همین‌جا بنویس. پیام‌ها مستقیم به تیم Utopia می‌رسد.</p>
+          <ul class="ideas-points">
+            <li>نوشتن نام اختیاری است.</li>
+            <li>برای همکاری، نمونه‌کار یا لینک کارتت را در پیام بگذار.</li>
+          </ul>
+        </div>
+
+        <form class="idea-form" id="idea-form" novalidate>
+          <div class="idea-fields">
+            <label class="field">
+              <span class="field-label">نام <span class="field-opt">اختیاری</span></span>
+              <input class="input" type="text" name="name" maxlength="40" autocomplete="name" placeholder="مثلاً مهدی">
+            </label>
+            <label class="field">
+              <span class="field-label">موضوع</span>
+              <select class="input" name="topic">
+                <option value="ایده">ایده</option>
+                <option value="انتقاد">انتقاد</option>
+                <option value="همکاری">همکاری</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">پیام</span>
+            <textarea class="input" name="message" rows="5" maxlength="2000" required
+                      placeholder="چه چیزی را دوست داشتی، چه چیزی را نه؟"></textarea>
+          </label>
+
+          <label class="hp" aria-hidden="true">
+            <span>این فیلد را خالی بگذار</span>
+            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off">
+          </label>
+
+          <div class="idea-actions">
+            <button class="btn" type="submit">ارسال پیام</button>
+            <p class="form-msg" data-idea-msg role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="logo logo-footer" href="#top" aria-label="Utopia mini games — بازگشت به بالا">
+        <span class="logo-name">Utopia</span>
+        <span class="logo-tag">mini games</span>
+      </a>
+      <div class="footer-end">
+        <a class="footer-social" href="https://t.me/Utopiadotlr" target="_blank" rel="noopener"
+           aria-label="کانال تلگرام Utopia (تب جدید)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9.04 15.47 8.7 20.2c.48 0 .69-.21.94-.46l2.27-2.18 4.7 3.47c.86.48 1.47.23 1.7-.79L21.94 4.3c.28-1-.42-1.45-1.3-1.2L2.1 10.08c-1.24.49-1.22 1.18-.21 1.5l4.65 1.45 10.8-6.8c.5-.34.96-.15.58.19l-8.88 8.05z"/>
+          </svg>
+          <span>کانال تلگرام</span>
+        </a>
+        <a class="footer-link" href="privacy.html">حریم خصوصی</a>
+        <span class="footer-copy">© ۲۰۲۶</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="dialog-profile" aria-labelledby="dialog-profile-title">
+    <form class="modal-inner" data-form="profile" novalidate>
+      <div class="modal-head">
+        <h2 class="modal-title" id="dialog-profile-title" data-profile-title>ساخت پروفایل</h2>
+        <button class="modal-close" type="button" data-close aria-label="بستن">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="modal-note">پروفایل فقط روی همین مرورگر ذخیره می‌شود.</p>
+
+      <label class="field">
+        <span class="field-label">نام نمایشی</span>
+        <input class="input" type="text" name="name" maxlength="24" required autocomplete="nickname" placeholder="مثلاً مهدی" autofocus>
+      </label>
+
+      <fieldset class="field avatar-field">
+        <legend class="field-label">آواتار</legend>
+        <div class="avatar-options" data-avatar-options></div>
+      </fieldset>
+
+      <p class="form-msg" data-msg role="alert"></p>
+
+      <div class="modal-actions">
+        <button class="btn" type="submit">ذخیره</button>
+        <button class="btn btn-ghost" type="button" data-close>انصراف</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="dialog-signup" aria-labelledby="dialog-signup-title">
+    <form class="modal-inner" data-form="signup" novalidate>
+      <div class="modal-head">
+        <h2 class="modal-title" id="dialog-signup-title">ثبت نام</h2>
+        <button class="modal-close" type="button" data-close aria-label="بستن">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="modal-note">حساب فقط روی همین مرورگر ساخته می‌شود؛ سروری در کار نیست.</p>
+
+      <label class="field">
+        <span class="field-label">نام نمایشی</span>
+        <input class="input" type="text" name="name" maxlength="24" required autocomplete="nickname" placeholder="مثلاً مهدی" autofocus>
+      </label>
+
+      <label class="field">
+        <span class="field-label">نام کاربری</span>
+        <input class="input" type="text" name="username" maxlength="20" required autocomplete="username"
+               dir="ltr" placeholder="mahdi">
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">رمز</span>
+          <input class="input" type="password" name="password" minlength="6" required
+                 autocomplete="new-password" dir="ltr">
+        </label>
+        <label class="field">
+          <span class="field-label">تکرار رمز</span>
+          <input class="input" type="password" name="confirm" minlength="6" required
+                 autocomplete="new-password" dir="ltr">
+        </label>
+      </div>
+
+      <p class="form-msg" data-msg role="alert"></p>
+
+      <div class="modal-actions">
+        <button class="btn" type="submit">ساخت حساب</button>
+        <button class="btn btn-ghost" type="button" data-open="login">حساب دارم</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="dialog-login" aria-labelledby="dialog-login-title">
+    <form class="modal-inner" data-form="login" novalidate>
+      <div class="modal-head">
+        <h2 class="modal-title" id="dialog-login-title">ورود</h2>
+        <button class="modal-close" type="button" data-close aria-label="بستن">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="modal-note">با حسابی که روی همین مرورگر ساخته‌ای وارد شو.</p>
+
+      <label class="field">
+        <span class="field-label">نام کاربری</span>
+        <input class="input" type="text" name="username" maxlength="20" required autocomplete="username"
+               dir="ltr" placeholder="mahdi" autofocus>
+      </label>
+
+      <label class="field">
+        <span class="field-label">رمز</span>
+        <input class="input" type="password" name="password" required autocomplete="current-password" dir="ltr">
+      </label>
+
+      <p class="form-msg" data-msg role="alert"></p>
+
+      <div class="modal-actions">
+        <button class="btn" type="submit">ورود</button>
+        <button class="btn btn-ghost" type="button" data-open="signup">حساب ندارم</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/main.js?v=13"></script>
+  <script src="js/showcase.js?v=2"></script>
+  <script src="/tracker.js?v=1" defer></script>
+</body>
+</html>

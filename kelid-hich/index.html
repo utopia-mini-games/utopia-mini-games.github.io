@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کلیدِ هیچ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #0d0a09;
+    overflow: hidden;
+  }
+  #wrap {
+    position: fixed;
+    inset: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---- touch controls (only on phones/tablets) ---- */
+  #tc {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 5;
+    pointer-events: none;
+    font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+  }
+  body.touch #tc { display: block; }
+
+  #tc .tc-btn {
+    pointer-events: auto;
+    margin: 0;
+    padding: 0;
+    color: #f4e8d1;
+    background: rgba(26, 21, 18, 0.6);
+    border: 1px solid rgba(244, 232, 209, 0.24);
+    border-radius: 999px;
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+    font-family: inherit;
+    font-weight: 600;
+    transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease, opacity 0.25s ease;
+  }
+  #tc .tc-btn.is-down {
+    background: rgba(246, 236, 215, 0.92);
+    color: #2b241f;
+    transform: scale(0.95);
+  }
+
+  #tc .tc-move {
+    position: absolute;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    direction: ltr;
+    gap: 12px;
+  }
+  #tc .tc-move .tc-btn {
+    width: 66px;
+    height: 66px;
+    font-size: 30px;
+    line-height: 1;
+    padding-bottom: 4px;
+  }
+
+  #tc .tc-actions {
+    position: absolute;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #tc .tc-act {
+    width: 96px;
+    height: 66px;
+    font-size: 17px;
+  }
+  #tc .tc-drop {
+    height: 46px;
+    padding: 0 18px;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+  #tc .tc-drop.is-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  #tc .tc-sound {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+    line-height: 1;
+  }
+  #tc .tc-sound.is-muted { opacity: 0.5; }
+
+  #tc .tc-hint {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    max-width: 92vw;
+    padding: 9px 16px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #f4e8d1;
+    background: rgba(28, 22, 19, 0.82);
+    border: 1px solid rgba(244, 232, 209, 0.2);
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #tc .tc-hint.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  #tc.is-idle .tc-move,
+  #tc.is-idle .tc-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="game" aria-label="کلیدِ هیچ — یک بازی کوتاه"></canvas>
+  </div>
+
+  <div id="tc" aria-hidden="true">
+    <button id="tc-sound" class="tc-btn tc-sound" type="button" aria-label="صدا">♪</button>
+    <button id="tc-rotate" class="tc-hint" type="button">افقی بگیرید · تمام‌صفحه</button>
+    <div class="tc-move">
+      <button id="tc-left" class="tc-btn" type="button" aria-label="چپ">‹</button>
+      <button id="tc-right" class="tc-btn" type="button" aria-label="راست">›</button>
+    </div>
+    <div class="tc-actions">
+      <button id="tc-drop" class="tc-btn tc-drop" type="button">رها کردن</button>
+      <button id="tc-act" class="tc-btn tc-act" type="button">تعامل</button>
+    </div>
+  </div>
+
+  <script src="js/core.js?v=4"></script>
+  <script src="js/art-world.js?v=4"></script>
+  <script src="js/art-char.js?v=4"></script>
+  <script src="js/story.js?v=4"></script>
+  <script src="js/ui.js?v=4"></script>
+  <script src="js/touch.js?v=4"></script>
+  <script src="js/main.js?v=4"></script>
+  <script src="/tracker.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حریم خصوصی — Utopia mini games</title>
+  <meta name="description" content="سیاست حریم خصوصی Utopia mini games: چه داده‌هایی از بازدیدها ثبت می‌شود، چطور رمزنگاری می‌شود و چطور می‌توانید ثبت را خاموش کنید.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0b0c;
+      --surface: #131416;
+      --surface-2: #191a1d;
+      --text: #ecece9;
+      --dim: #b6b7b2;
+      --muted: #84867f;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --red: #c84534;
+      --red-soft: rgba(200, 69, 52, 0.14);
+      --radius: 6px;
+      --font-fa: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+      --font-en: "Segoe UI", system-ui, -apple-system, Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 460px at 100% -10%, rgba(200, 69, 52, 0.14), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-fa);
+      line-height: 1.9;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--red); color: #fff; }
+    a { color: #f0b0a6; text-underline-offset: 3px; }
+    a:hover { color: #fff; }
+    :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+    code {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      padding: 0.05em 0.45em;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+      font-size: 0.88em;
+      line-height: 1.7;
+      color: #f1e6e2;
+    }
+    .wrap { width: min(860px, calc(100% - 2.4rem)); margin-inline: auto; padding: 1.5rem 0 3.5rem; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-block: 0.6rem 1.6rem;
+    }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--dim);
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back:hover { color: #fff; }
+    .back span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+    .brand small {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .lang-jump { display: inline-flex; gap: 0.4rem; font-size: 0.78rem; }
+    .lang-jump a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .lang-jump a:hover { color: #fff; border-color: var(--line-strong); background: rgba(255, 255, 255, 0.04); }
+
+    header.hero {
+      padding: 1.1rem 0 1.5rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 1.7rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+    .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--red); border-radius: 2px; }
+    h1 {
+      margin: 0.55rem 0 0.6rem;
+      font-size: clamp(1.7rem, 4.6vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .lead { margin: 0; max-width: 64ch; color: var(--dim); font-size: 0.97rem; }
+    .updated { margin-top: 0.8rem; color: var(--muted); font-size: 0.78rem; }
+
+    .tldr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0 0 1.9rem;
+    }
+    .tldr-item {
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    }
+    .tldr-item strong { display: block; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .tldr-item span { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.75; }
+
+    section.block { margin: 0 0 1.85rem; }
+    section.block h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 0 0 0.6rem;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      border-radius: 7px;
+      background: var(--red-soft);
+      border: 1px solid rgba(200, 69, 52, 0.32);
+      color: #f3b5aa;
+      font-family: var(--font-en);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    section.block p { margin: 0 0 0.65rem; color: var(--dim); font-size: 0.92rem; }
+    section.block ul { margin: 0.3rem 0 0.7rem; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+    section.block li {
+      position: relative;
+      padding: 0.7rem 0.9rem 0.7rem 0.9rem;
+      padding-inline-start: 1.7rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.022);
+      color: var(--dim);
+      font-size: 0.89rem;
+      line-height: 1.85;
+    }
+    section.block li::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0.85rem;
+      top: 1.05em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    section.block li strong { color: var(--text); font-weight: 600; }
+    .note {
+      margin: 0.8rem 0 0;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid rgba(200, 69, 52, 0.28);
+      background: var(--red-soft);
+      color: #f0d6d1;
+      font-size: 0.86rem;
+      line-height: 1.85;
+    }
+
+    .en {
+      direction: ltr;
+      text-align: left;
+      margin-top: 3rem;
+      padding-top: 2.2rem;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-en);
+      line-height: 1.7;
+    }
+    .en h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -0.02em; }
+    .en .lead, .en section.block p, .en section.block li { color: var(--dim); }
+    .en section.block h2 { font-size: 1.05rem; }
+    .en section.block li::before { top: 0.85em; }
+    .en .note { color: #f0d6d1; }
+
+    footer.foot {
+      margin-top: 2.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem 1.4rem;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    footer.foot a { color: var(--dim); }
+    footer.foot a:hover { color: #fff; }
+
+    @media (max-width: 720px) {
+      .tldr { grid-template-columns: 1fr; }
+      .top { align-items: flex-start; }
+      body { line-height: 1.85; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="./"><span aria-hidden="true">→</span> بازگشت به بازی‌ها</a>
+      <div class="brand"><span>Utopia</span><small>mini games</small></div>
+      <nav class="lang-jump" aria-label="زبان">
+        <a href="#fa">فارسی</a>
+        <a href="#en" lang="en" dir="ltr">English</a>
+      </nav>
+    </div>
+
+    <div id="fa" lang="fa" dir="rtl">
+      <header class="hero">
+        <div class="eyebrow">حریم خصوصی</div>
+        <h1>چه چیزی از بازدید شما می‌دانیم؟</h1>
+        <p class="lead">این سایت هیچ ابزار تحلیلی رایجی مثل Google Analytics ندارد. برای اینکه بفهمیم چه کسانی و با چه دستگاهی بازی‌ها را باز می‌کنند، فقط یک گزارش بازدید کوچک نگه می‌داریم که در مرورگر خودتان رمزنگاری می‌شود و کلید خواندنش تنها نزد مدیر سایت است.</p>
+        <div class="updated">آخرین به‌روزرسانی: دی ۱۴۰۵ · دسامبر ۲۰۲۶</div>
+      </header>
+
+      <div class="tldr" aria-label="خلاصه">
+        <div class="tldr-item">
+          <strong>فقط مدیر سایت می‌بیند</strong>
+          <span>داده‌ها رمزنگاری‌شده ذخیره می‌شوند و هیچ‌کس جز مدیر سایت نمی‌تواند آن‌ها را بخواند.</span>
+        </div>
+        <div class="tldr-item">
+          <strong>بدون کوکی، بدون تبلیغات</strong>
+          <span>از کوکی تحلیلی یا تبلیغاتی استفاده نمی‌شود و داده‌ها به هیچ شرکت تبلیغاتی داده نمی‌شود.</span>
+        </div>
+        <div class="tldr-item">
+          <strong>می‌توانید خاموشش کنید</strong>
+          <span>با یک پارامتر ساده در نشانی سایت، ثبت بازدید را برای همیشه در مرورگر خودتان خاموش کنید.</span>
+        </div>
+      </div>
+
+      <section class="block">
+        <h2><span class="num">۱</span> چه داده‌هایی ثبت می‌شود؟</h2>
+        <p>وقتی صفحه‌ای از این سایت را باز می‌کنید، گزارش کوتاهی از همان بازدید ساخته می‌شود که شامل این موارد است:</p>
+        <ul>
+          <li><strong>شبکه و موقعیت تقریبی:</strong> نشانی IP، کشور، شهر، منطقه، مختصات تقریبی روی نقشه، نام ارائه‌دهنده اینترنت (ISP)، سازمان و شماره شبکه (ASN).</li>
+          <li><strong>دستگاه و مرورگر:</strong> نوع دستگاه (موبایل، رایانه، تبلت)، مدل دستگاه، سیستم‌عامل و نسخه آن، نام و نسخه مرورگر، مرورگر درون‌برنامه‌ای (مثلاً اینستاگرام یا تلگرام) و رشته User-Agent.</li>
+          <li><strong>نمایشگر و محیط:</strong> اندازه صفحه و پنجره مرورگر، نسبت پیکسل، عمق رنگ، جهت صفحه، زبان و زبان‌های مرورگر، منطقه زمانی، تعداد هسته‌های پردازنده، حافظه تقریبی، نوع اتصال شبکه و روشن/تاریک بودن تم.</li>
+          <li><strong>صفحه و منبع ورود:</strong> نشانی و عنوان صفحه، زمان بازدید، صفحه‌ای که از آن آمده‌اید (Referrer)، پارامترهای UTM و شناسه‌های کلیک، و شماره صفحه در نشست.</li>
+          <li><strong>شناسه‌های تصادفی:</strong> یک شناسه تصادفی برای مرورگر (بازدیدکننده) و یک شناسه تصادفی برای هر نشست که در حافظه محلی مرورگر شما (localStorage و sessionStorage) نگه داشته می‌شوند. این شناسه‌ها هیچ ارتباطی با نام یا هویت واقعی شما ندارند.</li>
+          <li><strong>آنچه ثبت نمی‌شود:</strong> نام، ایمیل، شماره تلفن، رمز عبور، متن پیام‌ها و نظرات، محتوای بازی‌ها، کلیک‌ها، ضبط صفحه یا موقعیت دقیق مکانی.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">۲</span> چطور ذخیره می‌شود؟</h2>
+        <p>هر بازدید پیش از ارسال، در مرورگر خودتان قفل می‌شود؛ با ترکیب رمزنگاری ECDH P-256 و AES-256-GCM. فقط نسخه رمزنگاری‌شده به سرویس ذخیره‌سازی <a href="https://textdb.online/" target="_blank" rel="noopener noreferrer">textdb.online</a> فرستاده می‌شود. کلید بازگشایی فقط روی رایانه مدیر سایت است و در سایت یا فایل‌های منتشرشده قرار ندارد؛ پس حتی اگر کسی به داده‌های ذخیره‌شده دسترسی پیدا کند، محتوای بازدیدها را نمی‌بیند. این سایت کوکی تحلیلی نمی‌سازد.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">۳</span> چه کسی می‌بیند و چه مدت می‌ماند؟</h2>
+        <p>فقط مدیر سایت، از طریق یک داشبورد محلی روی رایانه خودش که روی اینترنت منتشر نمی‌شود. داده‌ها حداکثر حدود ۳۰ روز در سرویس رایگان textdb.online می‌مانند و اگر بخشی از داده‌ها ۳۰ روز دست‌کاری یا خوانده نشود، خودکار پاک می‌شود. مدیر سایت ممکن است برای نگهداری بلندمدت از داشبورد خروجی بگیرد.</p>
+        <p>برای تشخیص موقعیت تقریبی از روی IP، مرورگر شما نشانی IP را به یکی از سرویس‌های رایگان <a href="https://freeipapi.com/" target="_blank" rel="noopener noreferrer">freeipapi.com</a> یا <a href="https://www.geojs.io/" target="_blank" rel="noopener noreferrer">get.geojs.io</a> می‌فرستد. برخی صفحات سایت هم قلم‌هایشان را از Google Fonts بارگذاری می‌کنند.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">۴</span> انتخاب‌های شما</h2>
+        <ul>
+          <li><strong>خاموش‌کردن کامل ثبت بازدید:</strong> هر صفحه از سایت را با <code>?utopia_optout=1</code> باز کنید؛ مثلاً <code>utopia-mini-games.surge.sh/utopia-mini-games/?utopia_optout=1</code>. از آن به بعد این مرورگر هیچ بازدیدی ثبت نمی‌کند. برای روشن‌کردن دوباره، همان صفحه را با <code>?utopia_optout=0</code> باز کنید.</li>
+          <li><strong>احترام به تنظیمات مرورگر:</strong> اگر «Global Privacy Control» یا «Do Not Track» در مرورگر شما فعال باشد، ثبت بازدید انجام نمی‌شود.</li>
+          <li><strong>مسدودکردن اسکریپت‌ها یا حالت ناشناس:</strong> اگر اسکریپت‌های سایت را مسدود کنید یا در حالت خصوصی مرورگر بازی کنید، یا بازی‌ها را از حالت آفلاین باز کنید، ثبت بازدید انجام نمی‌شود.</li>
+          <li><strong>حذف داده‌های قبلی:</strong> چون رکوردها با شناسه‌های تصادفی و رمزنگاری‌شده ذخیره می‌شوند و به هویت واقعی شما گره نمی‌خورند، امکان حذف گزینشی یک بازدید مشخص وجود ندارد؛ اما پس از خاموش‌کردن ثبت، بازدیدهای بعدی ذخیره نمی‌شود و داده‌های قبلی هم حداکثر پس از حدود ۳۰ روز پاک می‌شوند.</li>
+        </ul>
+        <p class="note">این صفحه فقط برای شفافیت است: بازی‌ها و ذخیره پیشرفت شما در مرورگر (پروفایل، تنظیمات، صدا و…) ربطی به این گزارش بازدید ندارند و بدون آن هم کار می‌کنند.</p>
+      </section>
+    </div>
+
+    <div id="en" class="en" lang="en" dir="ltr">
+      <header class="hero">
+        <div class="eyebrow">Privacy</div>
+        <h1>What do we know about your visit?</h1>
+        <p class="lead">This site does not use common analytics tools such as Google Analytics. To understand who opens the games and on what kind of device, it keeps a small visitor log that is encrypted in your own browser and can only be read by the site owner.</p>
+        <div class="updated">Last updated: December 2026</div>
+      </header>
+
+      <section class="block">
+        <h2><span class="num">1</span> What is collected</h2>
+        <ul>
+          <li><strong>Network &amp; approximate location:</strong> IP address, country, city, region, approximate coordinates, ISP, organisation and ASN.</li>
+          <li><strong>Device &amp; browser:</strong> device type (mobile, desktop, tablet), model, operating system and version, browser name and version, in-app browser (e.g. Instagram or Telegram) and the User-Agent string.</li>
+          <li><strong>Display &amp; environment:</strong> screen and viewport size, pixel ratio, colour depth, orientation, browser language(s), time zone, CPU cores, approximate memory, network connection type and light/dark preference.</li>
+          <li><strong>Page &amp; source:</strong> page URL and title, visit time, referrer, UTM parameters and click IDs, and the page number within the session.</li>
+          <li><strong>Random IDs:</strong> a random browser ID and a random session ID kept in localStorage / sessionStorage. They are not linked to your real identity.</li>
+          <li><strong>Not collected:</strong> name, email, phone number, passwords, messages or comments you send, game content, clicks, screen recordings or precise location.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">2</span> How it is stored</h2>
+        <p>Each visit is encrypted in your browser (ECDH P-256 + AES-256-GCM) before it is sent. Only the encrypted version is stored on <a href="https://textdb.online/" target="_blank" rel="noopener noreferrer">textdb.online</a>. The decryption key lives only on the site owner's computer and is never published, so nobody else can read the records — even if they obtain the stored data. No analytics cookies are set.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">3</span> Who sees it &amp; for how long</h2>
+        <p>Only the site owner, through a local dashboard on their own computer that is not published online. Data stays on the free textdb.online service for at most about 30 days; shards that are not read or updated for 30 days are deleted automatically. The owner may export a copy for longer-term backup.</p>
+        <p>To estimate approximate location, your browser sends your IP address to <a href="https://freeipapi.com/" target="_blank" rel="noopener noreferrer">freeipapi.com</a> or <a href="https://www.geojs.io/" target="_blank" rel="noopener noreferrer">get.geojs.io</a>. Some pages also load fonts from Google Fonts.</p>
+      </section>
+
+      <section class="block">
+        <h2><span class="num">4</span> Your choices</h2>
+        <ul>
+          <li><strong>Turn tracking off completely:</strong> open any page on the site with <code>?utopia_optout=1</code>; for example <code>utopia-mini-games.surge.sh/utopia-mini-games/?utopia_optout=1</code>. This browser will then record no visits. Re-enable with <code>?utopia_optout=0</code>.</li>
+          <li><strong>Browser signals:</strong> if Global Privacy Control or Do Not Track is enabled in your browser, nothing is recorded.</li>
+          <li><strong>Blocking scripts or private mode:</strong> block the site's scripts, use private browsing, or play offline and no visit is recorded.</li>
+          <li><strong>Deleting past data:</strong> records are encrypted and tied only to random IDs, so a single visit cannot be selectively removed. Once tracking is off, no new visits are stored, and older data is deleted after about 30 days.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <span>© ۲۰۲۶ Utopia mini games · <a href="./">مرکز بازی‌ها</a></span>
+      <span><a href="https://t.me/Utopiadotlr" target="_blank" rel="noopener noreferrer">کانال تلگرام</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بلند آسمان — جایگاه من است</title>
+<meta name="description" content="بلند آسمان؛ یک شوتر پیکسلی افقی با سه جت، سه ماموریت و یک طوفان. ۱۰ تا ۱۵ دقیقه.">
+<meta name="theme-color" content="#07080d">
+<meta property="og:title" content="بلند آسمان — جایگاه من است">
+<meta property="og:description" content="سه جت. سه آسمان. یک طوفان.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307080d'/%3E%3Cpath d='M3 20 15 8l4 4-7 7 12-3 3 3-17 7-7-6z' fill='%23f0c27b'/%3E%3Ccircle cx='24' cy='10' r='2' fill='%23e86a7a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css?v=1">
+</head>
+<body>
+<div class="cabinet" id="cabinet">
+  <header class="cabinet-bar">
+    <div class="cab-brand">
+      <span class="cab-brand-main">UTOPIA</span>
+      <span class="cab-brand-sep">//</span>
+      <span class="cab-brand-sub">ARCADE ۰۲</span>
+    </div>
+    <div class="cab-center" aria-hidden="true">
+      <span class="cab-dot"></span>
+      <span>BLVND ASEMAN</span>
+      <span class="cab-dot"></span>
+    </div>
+    <div class="cab-actions">
+      <button class="icon-btn" id="btn-sound" type="button" aria-label="صدا" aria-pressed="true">
+        <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m16 9 5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-pause" type="button" aria-label="توقف">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage" data-mission="0">
+    <canvas id="game" width="480" height="270" aria-label="بلند آسمان — صفحهٔ بازی"></canvas>
+    <div class="stage-fx" aria-hidden="true">
+      <div class="fx-scan"></div>
+      <div class="fx-grain"></div>
+      <div class="fx-vignette"></div>
+      <div class="fx-flash" id="fx-flash"></div>
+      <div class="fx-danger" id="fx-danger"></div>
+    </div>
+
+    <!-- ============================== HUD ============================== -->
+    <div class="hud" id="hud" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-cluster hud-left">
+          <div class="hearts" id="hud-hearts"></div>
+          <div class="energy" id="hud-energy">
+            <span class="energy-label">نیرو</span>
+            <span class="energy-track"><i id="hud-energy-fill"></i></span>
+          </div>
+        </div>
+        <div class="hud-cluster hud-mid">
+          <span class="hud-mission" id="hud-mission">دریای شیشه</span>
+          <span class="hud-time" id="hud-time">۰:۰۰</span>
+        </div>
+        <div class="hud-cluster hud-right">
+          <span class="hud-score" id="hud-score">۰</span>
+          <span class="hud-combo" id="hud-combo" hidden>×۱</span>
+        </div>
+      </div>
+
+      <div class="boss-bar" id="boss-bar" hidden>
+        <div class="boss-meta"><span id="boss-name">نهنگ طوفان</span><span id="boss-phase">فاز ۱</span></div>
+        <div class="boss-track"><i id="boss-fill"></i></div>
+      </div>
+
+      <div class="callout" id="callout" hidden></div>
+      <div class="special-toast" id="special-toast" hidden></div>
+    </div>
+
+    <!-- ============================ TITLE ============================= -->
+    <section class="screen screen-title is-active" id="screen-title" aria-labelledby="title-name">
+      <div class="title-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 48">
+          <path d="M8 34c14-13 29-19 46-19 4 0 8 .4 12 1.2C55 19 44 24 34 34c-7 2-15 2-26 0Z" fill="currentColor" opacity=".22"/>
+          <path d="M112 34c-14-13-29-19-46-19-4 0-8 .4-12 1.2C65 19 76 24 86 34c7 2 15 2 26 0Z" fill="currentColor" opacity=".22"/>
+          <circle cx="60" cy="22" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="60" cy="22" r="3.2" fill="currentColor"/>
+          <path d="M60 6v5M60 33v5M44 22h5M71 22h5" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+      </div>
+
+      <div class="title-wrap">
+        <p class="kicker">سپاه آسمان · پروندهٔ ۰۲</p>
+        <h1 class="game-title" id="title-name" data-text="بلند آسمان">بلند آسمان</h1>
+        <p class="game-sub">جایگاه من است</p>
+        <div class="title-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+        <p class="title-line">سه جت. سه آسمان. یک طوفان.</p>
+
+        <div class="title-menu">
+          <button class="btn btn-primary" type="button" data-action="start">
+            <span>شروع</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5v13l10-6.5z"/></svg>
+          </button>
+          <button class="btn" type="button" data-action="select">ماموریت‌ها</button>
+          <div class="title-mini">
+            <button class="btn btn-ghost btn-small" type="button" data-action="help">راهنما</button>
+            <button class="btn btn-ghost btn-small" type="button" data-action="about">درباره</button>
+          </div>
+        </div>
+
+        <p class="title-note">۱۰ تا ۱۵ دقیقه · پیکسلی · بدون نصب</p>
+      </div>
+
+      <div class="title-foot">
+        <span>UTOPIA MINI GAMES</span>
+        <span class="title-foot-mid" aria-hidden="true">◆</span>
+        <span>۱۴۰۵ / ۲۰۲۶</span>
+      </div>
+      <span class="title-credit" aria-hidden="true">الهام‌گرفته از آسمان ایران</span>
+    </section>
+
+    <!-- ============================ SELECT ============================ -->
+    <section class="screen screen-select" id="screen-select" aria-labelledby="select-title" hidden>
+      <div class="screen-head">
+        <button class="back-btn" type="button" data-action="title" aria-label="بازگشت">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8 12l7 6.5z"/></svg>
+        </button>
+        <div class="screen-head-text">
+          <p class="kicker">پرونده‌های پرواز</p>
+          <h2 id="select-title">نقشهٔ آسمان</h2>
+        </div>
+        <span class="progress-pill" id="select-progress">۰ از ۳</span>
+      </div>
+
+      <div class="mission-list" id="mission-list"></div>
+
+      <div class="screen-foot">
+        <p>هر ماموریت با یک جت و یک حرکت ویژه.</p>
+        <button class="btn btn-ghost btn-small" type="button" data-action="title">بازگشت</button>
+      </div>
+    </section>
+
+    <!-- ============================ BRIEF ============================= -->
+    <section class="screen screen-brief" id="screen-brief" aria-labelledby="brief-title" hidden>
+      <div class="brief" id="brief-content"></div>
+    </section>
+
+    <!-- ============================= HELP ============================= -->
+    <section class="screen screen-text" id="screen-help" aria-labelledby="help-title" hidden>
+      <div class="text-panel">
+        <button class="back-btn" type="button" data-action="title" aria-label="بازگشت">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8 12l7 6.5z"/></svg>
+        </button>
+        <p class="kicker">دفترچهٔ خلبان</p>
+        <h2 id="help-title">راهنمای پرواز</h2>
+        <div class="help-grid">
+          <div class="help-block">
+            <h3>کنترل</h3>
+            <ul>
+              <li><span>حرکت</span><b>جهت‌ها / WASD</b></li>
+              <li><span>شلیک</span><b>خودکار</b></li>
+              <li><span>حرکت ویژه</span><b>Shift / K</b></li>
+              <li><span>توقف</span><b>Esc / P</b></li>
+              <li><span>صدا</span><b>M</b></li>
+            </ul>
+          </div>
+          <div class="help-block">
+            <h3>روی موبایل</h3>
+            <ul>
+              <li><span>حرکت</span><b>کشیدن انگشت روی نیمهٔ چپ</b></li>
+              <li><span>شلیک</span><b>خودکار</b></li>
+              <li><span>ویژه</span><b>دکمهٔ «ویژه»</b></li>
+            </ul>
+          </div>
+        </div>
+        <div class="help-tips">
+          <p><b>نقطهٔ برخورد</b> فقط مرکز کوچک جت است؛ بال‌ها آسیب نمی‌گیرند.</p>
+          <p><b>نیرو</b> با گذشت زمان و ضربه‌زدن پر می‌شود. وقتی پر شد، حرکت ویژه آماده است.</p>
+          <p><b>زنجیره</b> با کشتن پشت‌سرهم بالا می‌رود و امتیاز را چند برابر می‌کند؛ با برخورد صفر می‌شود.</p>
+          <p><b>لرزش و فلش</b> با تنظیمات سیستم کم می‌شوند؛ در حالت «کاهش حرکت» آرام‌تر است.</p>
+        </div>
+        <div class="text-actions">
+          <button class="btn" type="button" data-action="title">فهمیدم</button>
+          <button class="btn btn-ghost btn-small" type="button" data-action="select">نقشهٔ ماموریت‌ها</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= ABOUT ============================ -->
+    <section class="screen screen-text" id="screen-about" aria-labelledby="about-title" hidden>
+      <div class="text-panel about-panel">
+        <button class="back-btn" type="button" data-action="title" aria-label="بازگشت">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8 12l7 6.5z"/></svg>
+        </button>
+        <p class="kicker">دربارهٔ بازی</p>
+        <h2 id="about-title">آسمانی که بلند می‌ماند</h2>
+        <p class="about-lead">«بلند آسمان» یک شوتر پیکسلی افقی است؛ ادای احترامی به نیروی هوایی شاهنشاهی ایران و آسمانی که همیشه بلند می‌ماند.</p>
+        <div class="about-cols">
+          <div>
+            <h3>جت‌ها</h3>
+            <p>فانتوم، تامکت و تایگر با الهام از F-4 Phantom II، F-14 Tomcat و F-5 Tiger II طراحی شده‌اند؛ نه شبیه‌سازی، بلکه سه شخصیت پروازی با وزن و ریتم خودشان.</p>
+          </div>
+          <div>
+            <h3>ساخت</h3>
+            <p>گرافیک، موسیقی و کد از صفر و بدون تصویر یا صدای بیرونی ساخته شده‌اند. بازی در مرورگر اجرا می‌شود، نصب نمی‌خواهد و پیشرفتت روی همین مرورگر می‌ماند.</p>
+          </div>
+        </div>
+        <div class="about-stats">
+          <span><b>۳</b> ماموریت</span>
+          <span><b>۳</b> جت</span>
+          <span><b>۱۰–۱۵</b> دقیقه</span>
+        </div>
+        <p class="about-note">این اثر خیالی است و وابسته به هیچ نهاد یا سازمانی نیست. نام جت‌ها فقط برای اشارهٔ تاریخی و حس‌وحال است.</p>
+        <div class="text-actions">
+          <button class="btn" type="button" data-action="title">بازگشت</button>
+          <button class="btn btn-ghost btn-small" type="button" data-action="help">راهنمای کنترل</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= PAUSE ============================ -->
+    <div class="overlay" id="overlay-pause" hidden>
+      <div class="panel panel-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <p class="kicker">توقف موقت</p>
+        <h2 id="pause-title">نفس بگیر</h2>
+        <p class="panel-note">آسمان منتظر می‌ماند.</p>
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" data-action="resume">ادامه</button>
+          <button class="btn" type="button" data-action="restart">شروع دوباره</button>
+          <button class="btn btn-ghost" type="button" data-action="quit">بازگشت به نقشه</button>
+        </div>
+        <div class="toggle-row">
+          <button class="toggle" id="toggle-sound" type="button" aria-pressed="true"><span>صدا</span><b>روشن</b></button>
+          <button class="toggle" id="toggle-shake" type="button" aria-pressed="true"><span>لرزش</span><b>روشن</b></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= RESULT =========================== -->
+    <div class="overlay overlay-result" id="overlay-result" hidden>
+      <div class="panel panel-result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <p class="kicker" id="result-kicker">پایان ماموریت</p>
+        <h2 id="result-title">آسمان پاک شد</h2>
+        <p class="result-quote" id="result-quote"></p>
+        <div class="result-stats" id="result-stats"></div>
+        <p class="result-best" id="result-best"></p>
+        <div class="panel-actions" id="result-actions"></div>
+      </div>
+    </div>
+
+    <!-- ============================= ENDING =========================== -->
+    <section class="screen screen-ending" id="screen-ending" aria-labelledby="ending-title" hidden>
+      <div class="ending-inner">
+        <p class="kicker">پایان پرونده</p>
+        <h2 id="ending-title">آسمان، جایگاه توست.</h2>
+        <p class="ending-line">سه آسمان. سه جت. یک نام که در باد می‌ماند.</p>
+        <div class="ending-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+        <div class="ending-stats" id="ending-stats"></div>
+        <p class="ending-note">برای پرواز دوباره، هر ماموریت را از نقشه انتخاب کن.</p>
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" data-action="select">بازگشت به نقشه</button>
+          <button class="btn btn-ghost" type="button" data-action="title">منوی اصلی</button>
+        </div>
+        <p class="ending-credit">Utopia mini games · ۲۰۲۶</p>
+      </div>
+    </section>
+
+    <!-- ============================ ROTATE ============================ -->
+    <div class="rotate" id="rotate" hidden>
+      <div class="rotate-inner">
+        <svg class="rotate-ico" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="20" y="9" width="24" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M26 54h12" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M11 26a22 22 0 0 1 37-8M53 38a22 22 0 0 1-37 8" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/>
+        </svg>
+        <h2>گوشی را افقی بگیر</h2>
+        <p>این بازی برای پرواز افقی ساخته شده. بچرخان تا آسمان باز شود.</p>
+        <div class="rotate-actions">
+          <button class="btn btn-primary" type="button" id="rotate-full">تمام‌صفحه</button>
+          <button class="btn btn-ghost btn-small" type="button" id="rotate-skip">ادامه در همین حالت</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ TOUCH ============================= -->
+    <div class="touch-ui" id="touch-ui" aria-hidden="true">
+      <div class="stick" id="stick" hidden><span class="stick-base"></span><span class="stick-knob" id="stick-knob"></span></div>
+      <button class="touch-special" id="touch-special" type="button">
+        <span class="touch-special-ring"></span>
+        <b>ویژه</b>
+        <em id="touch-special-label">آماده نیست</em>
+      </button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <footer class="cabinet-foot">
+    <span>UTOPIA MINI GAMES</span>
+    <span class="cab-foot-line" aria-hidden="true"></span>
+    <span>ساخته‌شده برای مرورگر · بدون نصب</span>
+  </footer>
+</div>
+
+<script src="js/data.js?v=1"></script>
+<script src="js/sprites.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/ui.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+<script src="/tracker.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utopia mini games</title>
+  <meta http-equiv="refresh" content="0; url=./utopia-mini-games/">
+  <style>
+    html, body { height: 100%; margin: 0; background: #0a0b0c; color: #ecece9; font-family: Tahoma, "Segoe UI", sans-serif; }
+    body { display: grid; place-items: center; text-align: center; }
+    body::before { content: ""; position: fixed; top: 0; right: 0; width: 168px; height: 2px; background: #c84534; }
+    a { color: #f1f0ea; }
+  </style>
+</head>
+<body>
+  <p>در حال رفتن به <a href="./utopia-mini-games/">Utopia mini games</a>…</p>
+  <script>
+    (function () {
+      try {
+        if (document.referrer) sessionStorage.setItem('utopia_entry_ref', document.referrer);
+        if (location.search) sessionStorage.setItem('utopia_entry_qs', location.search);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

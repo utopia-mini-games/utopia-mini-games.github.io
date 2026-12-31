@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-lang="fa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ATOMRISE — Utopia</title>
+  <meta name="description" content="ATOMRISE؛ یک بازی آرکید سه‌بعدی؛ چهار بازمانده در برج نئونی فضای هسته‌ای گرفتارند. در حالت داستانی ۵ منطقه و ۲۲۵ طبقه را رد کن تا آزاد شوند.">
+  <meta name="theme-color" content="#07060f">
+  <meta property="og:title" content="ATOMRISE">
+  <meta property="og:description" content="برج نئونی فضای هسته‌ای؛ چهار بازمانده، پنج منطقه، ۲۲۵ طبقه تا آزادی.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="https://unpkg.com/three@0.160.0/build/three.module.js">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <link rel="stylesheet" href="css/game.css?v=53">
+</head>
+<body data-mode="menu">
+  <div class="scene" aria-hidden="true">
+    <span class="scene-word scene-word--a">ATOM<br>RISE</span>
+    <span class="scene-word scene-word--b">UTOPIA<br>ARCADE<br>∞</span>
+  </div>
+
+  <main class="tower" id="tower">
+    <canvas id="game" width="540" height="960" role="img"
+            aria-label="ATOMRISE: برج نئونی سه‌بعدی. با جهت‌ها حرکت کن و از سکوهای شناور بالا برو."
+            data-aria-en="ATOMRISE: a neon 3D tower. Steer with the arrows and climb the floating slabs."
+            data-aria-fa="ATOMRISE: برج نئونی سه‌بعدی. با جهت‌ها حرکت کن و از سکوهای شناور بالا برو."></canvas>
+    <canvas id="fx2d" aria-hidden="true"></canvas>
+    <div class="fx" aria-hidden="true"></div>
+
+    <div class="hud" id="hud" dir="ltr" inert>
+      <div class="hud-top">
+        <div class="hud-best">
+          <span class="hud-k" data-en="BEST" data-fa="بهترین">بهترین</span>
+          <strong id="hud-best">000</strong>
+        </div>
+
+        <div class="hud-floor">
+          <span class="hud-k" data-en="FLOOR" data-fa="طبقه">طبقه</span>
+          <strong id="hud-floor">000</strong>
+          <span class="hud-rule" aria-hidden="true"><i></i><b></b><i></i></span>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-wallet">
+            <span id="hud-currency">0</span>
+            <svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 21.4 12 12 21.8 2.6 12 12 2.2Zm0 4.1L6.6 12l5.4 5.7 5.4-5.7L12 6.3Z"/></svg>
+          </div>
+          <div class="hud-tools">
+            <button class="icon-btn icon-btn--sound" id="sound-btn" type="button" aria-label="صدا" data-aria-en="Sound" data-aria-fa="صدا" aria-pressed="true">
+              <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.2a5 5 0 0 1 0 7.6M18.5 5.8a8.5 8.5 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <button class="icon-btn icon-btn--pause" id="pause-btn" type="button" aria-label="توقف" data-aria-en="Pause" data-aria-fa="توقف">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 6.4h2.4v11.2H8.2zM13.4 6.4h2.4v11.2h-2.4z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-zone" id="hud-zone" style="--zc:#b794ff">
+        <i class="hz-dot" aria-hidden="true"></i>
+        <span class="hz-tag" id="hud-zone-tag">ZONE 01 / 05</span>
+        <b class="hz-sep" aria-hidden="true"></b>
+        <span class="hz-name" id="hud-zone-name">VIOLET MONOLITH</span>
+      </div>
+
+      <span id="hud-score" hidden>0</span>
+      <span class="hud-combo" id="hud-combo" hidden>×2</span>
+
+      <aside class="hud-rail hud-rail--left" aria-hidden="true">
+        <span class="rail-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 2.6 21.4 12 12 21.4 2.6 12 12 2.6Z"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12 12 7.4Z"/></svg>
+        </span>
+        <span class="rail-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 3.8 21 8.4 12 13 3 8.4 12 3.8Z"/><path d="M3.2 12.4 12 16.9l8.8-4.5"/><path d="M3.2 16.1 12 20.6l8.8-4.5"/></svg>
+        </span>
+        <span class="rail-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 2.9c-3.9 0-6.5 2.5-6.5 6.1 0 2.7 1.4 4.6 3.7 5.5L12 21l2.8-6.5c2.3-.9 3.7-2.8 3.7-5.5 0-3.6-2.6-6.1-6.5-6.1Z"/><path class="fill" d="M8.3 10.6 10.6 10l-.6 1.7-1.7-.1ZM15.7 10.6 13.4 10l.6 1.7 1.7-.1Z"/></svg>
+        </span>
+        <span class="rail-ico rail-ico--lock">
+          <svg viewBox="0 0 24 24"><rect x="5.6" y="10.4" width="12.8" height="9.4" rx="2.2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><circle class="fill" cx="12" cy="15" r="1.35"/></svg>
+        </span>
+        <span class="rail-ico rail-ico--lock">
+          <svg viewBox="0 0 24 24"><rect x="5.6" y="10.4" width="12.8" height="9.4" rx="2.2"/><path d="M8.4 10.4V7.9a3.6 3.6 0 0 1 7.2 0v2.5"/><circle class="fill" cx="12" cy="15" r="1.35"/></svg>
+        </span>
+        <span class="rail-spark" aria-hidden="true"><i>✦</i><span id="hud-sparks">0</span></span>
+      </aside>
+
+      <aside class="hud-rail hud-rail--right" aria-hidden="true">
+        <div class="tick-track">
+          <i class="tick-line"></i>
+          <i class="tick-marker" id="hud-marker"></i>
+        </div>
+        <span class="skull">
+          <svg viewBox="0 0 24 24"><path d="M12 2.6c-4.4 0-7.4 3.1-7.4 7.4 0 2.7 1.2 4.5 3 5.7v2.5c0 .9.7 1.6 1.6 1.6h1.1v-2h1.4v2h.6v-2h1.4v2h1.1c.9 0 1.6-.7 1.6-1.6v-2.5c1.8-1.2 3-3 3-5.7 0-4.3-3-7.4-7.4-7.4Z"/><circle class="hole" cx="8.8" cy="11.1" r="2"/><circle class="hole" cx="15.2" cy="11.1" r="2"/><path class="hole" d="M12 14.3l-1.25 2.2h2.5L12 14.3Z"/></svg>
+        </span>
+      </aside>
+
+      <div class="hud-bottom">
+        <div class="hb-col hb-daily">
+          <span class="hb-k" data-en="DAILY CHALLENGE" data-fa="چالش روزانه">چالش روزانه</span>
+          <span class="hb-v" id="hud-daily-goal" data-en="Reach floor 225" data-fa="رسیدن به طبقهٔ ۲۲۵" dir="rtl">رسیدن به طبقهٔ ۲۲۵</span>
+          <div class="hb-bar"><i id="hud-daily-fill"></i></div>
+          <span class="hb-sub" id="hud-daily-text">۰/۲۲۵</span>
+        </div>
+        <div class="hb-col hb-record">
+          <span class="hb-k" data-en="BEST RECORD" data-fa="بهترین رکورد">بهترین رکورد</span>
+          <strong id="hud-record">000</strong>
+          <span class="hb-sub" id="hud-top-pct">جزو ۶۰٫۰٪ برتر</span>
+        </div>
+        <div class="hb-col hb-reward">
+          <span class="hb-k" data-en="NEXT REWARD" data-fa="جایزهٔ بعدی">جایزهٔ بعدی</span>
+          <span class="hb-reward-box" id="hud-reward-box"><b></b></span>
+          <span class="hb-sub" id="hud-reward-floor">طبقهٔ ۵۰</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone-banner" id="zone-banner" role="status" aria-live="polite" style="--zc:#b794ff">
+      <span class="zb-tag" id="zb-tag">ZONE 01 / 05</span>
+      <strong class="zb-name" id="zb-name">VIOLET MONOLITH</strong>
+      <span class="zb-fa" id="zb-fa" dir="rtl" lang="fa" hidden></span>
+    </div>
+
+    <div class="end-flash" id="end-flash" aria-hidden="true"></div>
+
+    <section class="screen screen--menu" id="screen-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="menu-top" dir="ltr">
+        <span class="brand">UTOPIA <em>ARCADE</em></span>
+        <span class="edition">NO. 03 / ∞</span>
+      </div>
+
+      <div class="menu-core">
+        <h1 class="title" id="menu-title" dir="ltr">
+          <span class="title-line title-line--outline">ATOM</span>
+          <span class="title-line title-line--hot">RISE</span>
+        </h1>
+        <p class="tagline" id="menu-tagline" data-en="Five layers. 225 floors. One way out." data-fa="پنج لایه. ۲۲۵ طبقه. یک راه بیرون.">پنج لایه. ۲۲۵ طبقه. یک راه بیرون.</p>
+
+        <div class="mode-pick" id="mode-pick" role="radiogroup" aria-label="حالت بازی" data-aria-en="Game mode" data-aria-fa="حالت بازی" dir="ltr">
+          <button class="mode-btn is-active" id="mode-story" type="button" role="radio" aria-checked="true" data-mode="story">
+            <span class="mode-en" data-lang="en" lang="en">STORY</span>
+            <span class="mode-fa" data-lang="fa" lang="fa">داستان</span>
+          </button>
+          <button class="mode-btn" id="mode-endless" type="button" role="radio" aria-checked="false" data-mode="endless" tabindex="-1">
+            <span class="mode-en" data-lang="en" lang="en">ENDLESS</span>
+            <span class="mode-fa" data-lang="fa" lang="fa">بی‌پایان</span>
+          </button>
+        </div>
+        <p class="mode-note" id="mode-note">۵ منطقه × ۴۵ طبقه — ۲۲۵ طبقه تا آزادی.</p>
+
+        <div class="records" dir="ltr">
+          <div><span data-en="BEST FLOOR" data-fa="بهترین طبقه" dir="rtl">بهترین طبقه</span><strong id="menu-best">000</strong></div>
+          <div><span data-en="RUNS" data-fa="صعودها" dir="rtl">صعودها</span><strong id="menu-runs">00</strong></div>
+        </div>
+
+        <div class="climber-pick">
+          <div class="pick-head" dir="ltr">
+            <span data-en="CLIMBER" data-fa="صعودکننده" dir="rtl">صعودکننده</span>
+            <strong id="climber-role">شبح برج</strong>
+          </div>
+          <div class="pick-row" id="climber-row" role="radiogroup" aria-label="انتخاب شخصیت" data-aria-en="Choose climber" data-aria-fa="انتخاب شخصیت" dir="ltr"></div>
+        </div>
+
+        <button class="btn btn-primary" id="start-btn" type="button">
+          <span id="start-fa" data-lang="fa" lang="fa">شروع داستان</span><small id="start-en" data-lang="en" lang="en">START STORY</small>
+        </button>
+        <p class="hint">
+          <span data-lang="fa" lang="fa"><kbd>A</kbd><kbd>D</kbd> یا نگه‌داشتن چپ/راست — پرش خودکار؛ سکوها یکی چپ، یکی راست.</span>
+          <span data-lang="en" lang="en"><kbd>A</kbd><kbd>D</kbd> or hold left / right — auto-jump; slabs alternate left and right.</span>
+        </p>
+      </div>
+
+      <div class="menu-foot" dir="ltr">
+        <button class="text-btn" id="menu-settings-btn" type="button" data-en="SETTINGS" data-fa="تنظیمات" data-aria-en="Open settings" data-aria-fa="باز کردن تنظیمات" dir="rtl">تنظیمات</button>
+        <button class="text-btn" id="menu-music-btn" type="button" data-en="MY MUSIC" data-fa="موسیقی من" data-aria-en="Open my music" data-aria-fa="باز کردن موسیقی من" dir="rtl">موسیقی من</button>
+        <button class="text-btn" id="menu-story-btn" type="button" data-en="STORY" data-fa="تماشای داستان" data-aria-en="Watch the story" data-aria-fa="تماشای داستان" dir="rtl">تماشای داستان</button>
+        <a class="text-btn" href="../utopia-mini-games/index.html" aria-label="UTOPIA Arcade">UTOPIA ↗</a>
+      </div>
+    </section>
+
+    <section class="settings" id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <header class="settings-top" dir="ltr">
+        <span class="settings-brand"><span data-en="SYSTEM ARCHIVE" data-fa="بایگانی سیستم">بایگانی سیستم</span> <b data-en="// CONFIG" data-fa="// تنظیمات">// تنظیمات</b></span>
+        <button class="story-skip" id="settings-close" type="button" data-aria-en="Close settings" data-aria-fa="بستن تنظیمات" aria-label="بستن تنظیمات"><span data-lang="fa" lang="fa">بستن</span><span data-lang="en" lang="en">CLOSE</span></button>
+      </header>
+      <div class="settings-body">
+        <span class="kicker" data-en="GAME SETTINGS" data-fa="تنظیمات بازی" dir="rtl">تنظیمات بازی</span>
+        <h2 class="settings-title" id="settings-title" data-en="Settings" data-fa="تنظیمات">تنظیمات</h2>
+        <p class="settings-sub" data-en="Tune the tower to your liking — every change applies instantly." data-fa="برج را دلخواه خود تنظیم کن — تغییرها همان لحظه اعمال می‌شوند.">برج را دلخواه خود تنظیم کن — تغییرها همان لحظه اعمال می‌شوند.</p>
+
+        <div class="set-group">
+          <div class="set-head">
+            <span class="set-kicker" data-en="LANGUAGE" data-fa="زبان" dir="rtl">زبان</span>
+          </div>
+          <div class="mode-pick lang-pick" id="lang-pick" role="radiogroup" aria-label="زبان" data-aria-en="Language" data-aria-fa="زبان" dir="ltr">
+            <button class="mode-btn" id="lang-en" type="button" role="radio" aria-checked="false" data-lang-pick="en" lang="en" dir="ltr">
+              <span class="lang-opt lang-opt--en">ENGLISH</span>
+            </button>
+            <button class="mode-btn" id="lang-fa" type="button" role="radio" aria-checked="false" data-lang-pick="fa" lang="fa" dir="rtl">
+              <span class="lang-opt lang-opt--fa">فارسی</span>
+            </button>
+          </div>
+          <p class="set-note" data-en="Menus, HUD, story and ending appear in one language only." data-fa="منوها، HUD، داستان و پایان فقط به زبان انتخاب‌شده نمایش داده می‌شوند.">منوها، HUD، داستان و پایان فقط به زبان انتخاب‌شده نمایش داده می‌شوند.</p>
+        </div>
+
+        <div class="set-group">
+          <div class="set-head">
+            <span class="set-kicker" data-en="GRAPHICS" data-fa="نمایش" dir="rtl">نمایش</span>
+          </div>
+          <div class="mode-pick lang-pick" id="render-pick" role="radiogroup" aria-label="حالت نمایش" data-aria-en="Graphics mode" data-aria-fa="حالت نمایش" dir="ltr">
+            <button class="mode-btn" id="render-3d" type="button" role="radio" aria-checked="true" data-render-pick="3d">
+              <span class="render-opt" data-en="3D" data-fa="سه‌بعدی" dir="rtl">سه‌بعدی</span>
+            </button>
+            <button class="mode-btn" id="render-2d" type="button" role="radio" aria-checked="false" data-render-pick="2d">
+              <span class="render-opt" data-en="2D" data-fa="دوبعدی" dir="rtl">دوبعدی</span>
+            </button>
+          </div>
+          <p class="set-note" data-en="3D is the full neon tower; 2D is lighter and faster on older devices. Switching reloads the game." data-fa="سه‌بعدی برج کامل نئونی است؛ دوبعدی سبک‌تر و سریع‌تر روی دستگاه‌های قدیمی‌تر. با تغییر حالت، بازی دوباره بارگذاری می‌شود.">سه‌بعدی برج کامل نئونی است؛ دوبعدی سبک‌تر و سریع‌تر روی دستگاه‌های قدیمی‌تر. با تغییر حالت، بازی دوباره بارگذاری می‌شود.</p>
+        </div>
+
+        <div class="set-group">
+          <div class="set-row">
+            <div class="set-row-copy">
+              <span class="set-kicker" data-en="SOUND" data-fa="صدا" dir="rtl">صدا</span>
+              <span class="set-label" data-en="Sound effects &amp; game score" data-fa="جلوه‌های صوتی و موسیقی بازی">جلوه‌های صوتی و موسیقی بازی</span>
+            </div>
+            <button class="set-switch" id="set-sound" type="button" role="switch" aria-checked="true">
+              <span class="set-switch-track" aria-hidden="true"><i></i></span>
+              <span class="set-switch-label" id="set-sound-label">روشن</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="set-group" id="set-music-group">
+          <div class="set-row">
+            <div class="set-row-copy">
+              <span class="set-kicker" data-en="MUSIC" data-fa="موسیقی" dir="rtl">موسیقی</span>
+              <span class="set-label" data-en="Game score or your own local playlist" data-fa="موسیقی بازی یا فهرست آهنگ‌های خودت">موسیقی بازی یا فهرست آهنگ‌های خودت</span>
+            </div>
+            <button class="set-link" id="set-music" type="button" data-aria-en="Open my music" data-aria-fa="باز کردن موسیقی من">
+              <span data-en="MY MUSIC" data-fa="موسیقی من">موسیقی من</span><i aria-hidden="true">→</i>
+            </button>
+          </div>
+        </div>
+
+        <p class="settings-footnote" data-en="Your choices are saved on this device." data-fa="انتخاب‌هایت روی همین دستگاه ذخیره می‌شوند.">انتخاب‌هایت روی همین دستگاه ذخیره می‌شوند.</p>
+      </div>
+    </section>
+
+    <section class="music" id="music-panel" role="dialog" aria-modal="true" aria-labelledby="music-title" hidden>
+      <header class="music-top" dir="ltr">
+        <span class="music-brand"><span data-en="MUSIC ARCHIVE" data-fa="بایگانی موسیقی">بایگانی موسیقی</span> <b data-en="// LOCAL" data-fa="// محلی">// محلی</b></span>
+        <button class="story-skip" id="music-close" type="button" data-aria-en="Close music" data-aria-fa="بستن موسیقی"><span data-lang="fa" lang="fa">بستن</span><span data-lang="en" lang="en">CLOSE</span></button>
+      </header>
+      <div class="music-body">
+        <span class="kicker" data-en="YOUR SOUNDTRACK" data-fa="صدای تو" dir="rtl">صدای تو</span>
+        <h2 class="music-title" id="music-title"><span data-lang="fa" lang="fa" dir="rtl">موسیقی تو</span><em data-lang="en" lang="en" dir="ltr">MY MUSIC</em></h2>
+        <p class="music-sub" id="music-note">موسیقی سینتی‌سایزر بازی پخش می‌شود. آهنگ‌های گوشیت را اضافه کن تا جایش را بگیرند.</p>
+
+        <div class="mode-pick music-src" id="music-src" role="radiogroup" aria-label="منبع موسیقی" data-aria-en="Music source" data-aria-fa="منبع موسیقی" dir="ltr">
+          <button class="mode-btn is-active" id="music-src-game" type="button" role="radio" aria-checked="true" data-src="game">
+            <span class="mode-en" data-lang="en" lang="en">GAME SCORE</span>
+            <span class="mode-fa" data-lang="fa" lang="fa">موسیقی بازی</span>
+          </button>
+          <button class="mode-btn" id="music-src-custom" type="button" role="radio" aria-checked="false" data-src="custom" tabindex="-1">
+            <span class="mode-en" data-lang="en" lang="en">MY MUSIC</span>
+            <span class="mode-fa" data-lang="fa" lang="fa">موسیقی من</span>
+          </button>
+        </div>
+
+        <div class="music-vol-row" dir="rtl">
+          <label for="music-vol" data-en="Music volume" data-fa="بلندی موسیقی" dir="rtl">بلندی موسیقی</label>
+          <input id="music-vol" type="range" min="0" max="100" step="1" value="80" dir="ltr" aria-label="بلندی موسیقی" data-aria-en="Music volume" data-aria-fa="بلندی موسیقی">
+          <output id="music-vol-out" for="music-vol">۸۰٪</output>
+        </div>
+
+        <div class="music-list-head" dir="ltr">
+          <span data-en="PLAYLIST" data-fa="فهرست پخش" dir="rtl">فهرست پخش</span>
+          <span id="music-count">۰۰ آهنگ</span>
+        </div>
+        <div class="music-list" id="music-list" aria-live="polite"></div>
+
+        <button class="btn btn-primary music-add" id="music-add-btn" type="button">
+          <span id="music-add-fa" data-lang="fa" lang="fa">انتخاب از گوشی</span><small id="music-add-en" data-lang="en" lang="en">ADD FROM PHONE</small>
+        </button>
+        <input class="music-file" id="music-file" type="file" accept="audio/*" multiple tabindex="-1" aria-hidden="true">
+        <p class="music-hint" data-en="Files stay on this device only. With My Music on, the game score steps aside while sound effects (jump, hit, score) keep playing." data-fa="فایل‌ها فقط روی همین دستگاه می‌مانند. با فعال‌بودن «موسیقی من»، موسیقی بازی کنار می‌رود ولی افکت‌های صدا (پرش، برخورد، امتیاز) همان‌طور پخش می‌شوند.">فایل‌ها فقط روی همین دستگاه می‌مانند. با فعال‌بودن «موسیقی من»، موسیقی بازی کنار می‌رود ولی افکت‌های صدا (پرش، برخورد، امتیاز) همان‌طور پخش می‌شوند.</p>
+      </div>
+    </section>
+
+    <section class="screen screen--dead" id="screen-dead" role="dialog" aria-modal="true" aria-labelledby="dead-title" hidden>
+      <div class="dead-core">
+        <span class="kicker" id="dead-kicker">پایان صعود</span>
+        <div class="dead-floor" dir="ltr">
+          <span data-en="FLOOR" data-fa="طبقه" dir="rtl">طبقه</span>
+          <strong id="dead-floor">000</strong>
+        </div>
+        <span class="newbest" id="dead-newbest" hidden data-en="NEW BEST" data-fa="بهترین رکورد" dir="rtl">بهترین رکورد</span>
+        <p class="dead-note" id="dead-note">بهترین رکوردت: 000</p>
+        <p class="dead-story" id="dead-story" hidden></p>
+
+        <div class="dead-grid" dir="ltr">
+          <div><span data-en="SCORE" data-fa="امتیاز" dir="rtl">امتیاز</span><strong id="dead-score">0</strong></div>
+          <div><span data-en="SPARKS" data-fa="جرقه‌ها" dir="rtl">جرقه‌ها</span><strong id="dead-sparks">0</strong></div>
+          <div><span data-en="EDGES" data-fa="لبه‌ها" dir="rtl">لبه‌ها</span><strong id="dead-edges">0</strong></div>
+        </div>
+
+        <button class="btn btn-primary" id="retry-btn" type="button">
+          <span data-lang="fa" lang="fa">یک طبقهٔ دیگر</span><small data-lang="en" lang="en">ONE MORE</small>
+        </button>
+        <div class="dead-row">
+          <button class="btn btn-ghost" id="dead-menu-btn" type="button" data-en="MENU" data-fa="منو" dir="rtl">منو</button>
+          <span class="hint">Space</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen screen--pause" id="screen-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="pause-core">
+        <span class="kicker" data-en="PAUSED" data-fa="توقف موقت" dir="rtl">توقف موقت</span>
+        <h2 id="pause-title" data-en="Take a breath" data-fa="نفس بگیر">نفس بگیر</h2>
+        <button class="btn btn-primary" id="resume-btn" type="button"><span data-lang="fa" lang="fa">ادامه</span><small data-lang="en" lang="en">RESUME</small></button>
+        <button class="btn btn-ghost" id="pause-restart-btn" type="button" data-en="RESTART" data-fa="شروع دوباره" dir="rtl">شروع دوباره</button>
+        <button class="btn btn-ghost" id="pause-settings-btn" type="button" data-en="SETTINGS" data-fa="تنظیمات" dir="rtl">تنظیمات</button>
+        <button class="btn btn-ghost" id="pause-menu-btn" type="button" data-en="MENU" data-fa="منو" dir="rtl">منو</button>
+      </div>
+    </section>
+
+    <section class="screen screen--end" id="screen-end" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
+      <div class="end-scene" id="end-art" aria-hidden="true">
+        <svg viewBox="0 0 400 640" preserveAspectRatio="xMidYMin slice">
+          <defs>
+            <linearGradient id="endSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#040218"/>
+              <stop offset="0.2" stop-color="#0f0833"/>
+              <stop offset="0.36" stop-color="#2a1158"/>
+              <stop offset="0.46" stop-color="#5b2478"/>
+              <stop offset="0.52" stop-color="#b0447c"/>
+              <stop offset="0.56" stop-color="#f07f6c"/>
+              <stop offset="0.6" stop-color="#ffcf8c"/>
+              <stop offset="0.65" stop-color="#fff0c4"/>
+              <stop offset="1" stop-color="#ffd9a0"/>
+            </linearGradient>
+            <radialGradient id="endSun" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="0.2" stop-color="#fff8d8"/>
+              <stop offset="0.46" stop-color="#ffd27a" stop-opacity="0.9"/>
+              <stop offset="0.74" stop-color="#ff8a5c" stop-opacity="0.34"/>
+              <stop offset="1" stop-color="#ff7a5c" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="endRays" gradientUnits="userSpaceOnUse" cx="200" cy="350" r="330">
+              <stop offset="0" stop-color="#fff3c8" stop-opacity="0.7"/>
+              <stop offset="0.5" stop-color="#ffcf8a" stop-opacity="0.22"/>
+              <stop offset="1" stop-color="#ff9a6c" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="endEarth" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1e5564"/>
+              <stop offset="0.18" stop-color="#123b4a"/>
+              <stop offset="0.5" stop-color="#0a2230"/>
+              <stop offset="1" stop-color="#040d16"/>
+            </linearGradient>
+            <linearGradient id="endRim" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#c4a6ff"/>
+              <stop offset="0.28" stop-color="#6fe4ff"/>
+              <stop offset="0.5" stop-color="#fff0c0"/>
+              <stop offset="0.72" stop-color="#ffd166"/>
+              <stop offset="1" stop-color="#f0a6ff"/>
+            </linearGradient>
+            <linearGradient id="endBeam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff6d6" stop-opacity="0.52"/>
+              <stop offset="0.5" stop-color="#ffe3a0" stop-opacity="0.18"/>
+              <stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="endPillar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d9b8ff" stop-opacity="0"/>
+              <stop offset="0.55" stop-color="#ffe9b0" stop-opacity="0.2"/>
+              <stop offset="1" stop-color="#fff8e0" stop-opacity="0.7"/>
+            </linearGradient>
+            <linearGradient id="endSlab" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#34236f"/>
+              <stop offset="0.5" stop-color="#170f3c"/>
+              <stop offset="1" stop-color="#090617"/>
+            </linearGradient>
+            <linearGradient id="endArk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#35257a"/>
+              <stop offset="1" stop-color="#120b38"/>
+            </linearGradient>
+            <linearGradient id="endRing" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#c4a6ff"/>
+              <stop offset="0.5" stop-color="#6fe4ff"/>
+              <stop offset="1" stop-color="#ffd166"/>
+            </linearGradient>
+            <radialGradient id="endCore" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="0.3" stop-color="#ffe9ff"/>
+              <stop offset="0.6" stop-color="#c78bff"/>
+              <stop offset="0.85" stop-color="#7b3cff"/>
+              <stop offset="1" stop-color="#3b1d9a"/>
+            </radialGradient>
+            <linearGradient id="endTower" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#140e34"/>
+              <stop offset="0.5" stop-color="#0a0720"/>
+              <stop offset="1" stop-color="#04030d"/>
+            </linearGradient>
+            <filter id="endBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="7"/>
+            </filter>
+            <filter id="endBlurS" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2.2"/>
+            </filter>
+            <filter id="endBlurXs" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="1"/>
+            </filter>
+
+            <!-- one hooded climber, tinted per character through CSS custom properties -->
+            <g id="esClimberSym">
+              <circle cx="0" cy="-1" r="23" fill="var(--accent)" opacity="0.14"/>
+              <circle cx="0" cy="-1" r="15" fill="var(--accent)" opacity="0.14" filter="url(#endBlurS)"/>
+              <path d="M-8.5 4 Q-11.5 -2 -8 -9 Q-4.5 -18 0 -20 Q4.5 -18 8 -9 Q11.5 -2 8.5 4 L12.5 15 L8.2 12.5 L6 19 L2.5 14.5 L0 20 L-2.5 14.5 L-6 19 L-8.2 12.5 L-12.5 15 Z"
+                    fill="var(--hood)" stroke="var(--accent)" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M-6.8 2.4 Q0 6 6.8 2.4" fill="none" stroke="var(--accent)" stroke-width="0.8" opacity="0.55"/>
+              <path d="M-5.6 -7.5 Q0 -16.5 5.6 -7.5 Q5 -1.5 0 -0.5 Q-5 -1.5 -5.6 -7.5 Z" fill="#06041a"/>
+              <ellipse cx="-2.2" cy="-6.6" rx="1.25" ry="1.7" fill="var(--accent)"/>
+              <ellipse cx="2.2" cy="-6.6" rx="1.25" ry="1.7" fill="var(--accent)"/>
+              <path d="M0 1.6 L4.6 7.6 L0 13.6 L-4.6 7.6 Z" fill="var(--core)" stroke="var(--accent)" stroke-width="0.9"/>
+              <circle cx="0" cy="7.6" r="1.3" fill="#ffffff"/>
+              <path d="M-8.6 -1 Q-13.5 2 -14.5 7.5 M8.6 -1 Q13.5 2 14.5 7.5" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="-14.5" cy="7.8" r="1.5" fill="var(--accent)"/>
+              <circle cx="14.5" cy="7.8" r="1.5" fill="var(--accent)"/>
+            </g>
+          </defs>
+
+          <!-- deep sky -->
+          <rect width="400" height="640" fill="url(#endSky)"/>
+
+          <!-- nebula washes -->
+          <g filter="url(#endBlur)" opacity="0.8">
+            <ellipse cx="104" cy="150" rx="132" ry="42" fill="#6a3cff" opacity="0.34"/>
+            <ellipse cx="306" cy="204" rx="110" ry="34" fill="#ff5ca8" opacity="0.16"/>
+            <ellipse cx="252" cy="92" rx="92" ry="28" fill="#2fc8ff" opacity="0.14"/>
+          </g>
+
+          <!-- stars -->
+          <g fill="#f4ecff">
+            <circle cx="22" cy="34" r="1" opacity="0.65"/>
+            <circle cx="54" cy="84" r="0.8" opacity="0.5"/>
+            <circle cx="86" cy="22" r="1.2" opacity="0.75"/>
+            <circle cx="118" cy="70" r="0.7" opacity="0.5"/>
+            <circle cx="148" cy="34" r="1" opacity="0.7"/>
+            <circle cx="176" cy="12" r="0.8" opacity="0.55"/>
+            <circle cx="228" cy="20" r="1" opacity="0.65"/>
+            <circle cx="264" cy="44" r="0.8" opacity="0.55"/>
+            <circle cx="300" cy="18" r="1.2" opacity="0.75"/>
+            <circle cx="332" cy="62" r="0.9" opacity="0.6"/>
+            <circle cx="366" cy="30" r="1.1" opacity="0.7"/>
+            <circle cx="386" cy="96" r="0.8" opacity="0.5"/>
+            <circle cx="42" cy="142" r="0.9" opacity="0.5"/>
+            <circle cx="70" cy="196" r="1.1" opacity="0.6"/>
+            <circle cx="108" cy="238" r="0.7" opacity="0.45"/>
+            <circle cx="30" cy="252" r="0.8" opacity="0.45"/>
+            <circle cx="152" cy="128" r="0.8" opacity="0.5"/>
+            <circle cx="258" cy="132" r="0.9" opacity="0.55"/>
+            <circle cx="292" cy="160" r="0.7" opacity="0.45"/>
+            <circle cx="344" cy="136" r="1" opacity="0.6"/>
+            <circle cx="376" cy="184" r="0.8" opacity="0.45"/>
+            <circle cx="318" cy="252" r="0.9" opacity="0.5"/>
+            <circle cx="358" cy="306" r="0.8" opacity="0.4"/>
+            <circle cx="84" cy="304" r="0.8" opacity="0.4"/>
+          </g>
+          <g fill="#ffe9c8">
+            <circle cx="66" cy="112" r="1.5" class="es-tw es-tw1"/>
+            <circle cx="204" cy="46" r="1.4" class="es-tw es-tw2"/>
+            <circle cx="290" cy="112" r="1.5" class="es-tw es-tw3"/>
+            <circle cx="342" cy="222" r="1.3" class="es-tw es-tw1" style="animation-delay:-1.4s"/>
+            <circle cx="44" cy="212" r="1.3" class="es-tw es-tw2" style="animation-delay:-2.1s"/>
+            <circle cx="244" cy="172" r="1.2" class="es-tw es-tw3" style="animation-delay:-0.8s"/>
+            <circle cx="136" cy="180" r="1.2" class="es-tw es-tw1" style="animation-delay:-2.6s"/>
+          </g>
+          <!-- four-point sparkle stars -->
+          <g fill="#fff6e0">
+            <path d="M0 -6 L1.3 -1.3 L6 0 L1.3 1.3 L0 6 L-1.3 1.3 L-6 0 L-1.3 -1.3 Z" transform="translate(64 116) scale(0.9)" class="es-tw es-tw2"/>
+            <path d="M0 -6 L1.3 -1.3 L6 0 L1.3 1.3 L0 6 L-1.3 1.3 L-6 0 L-1.3 -1.3 Z" transform="translate(336 148) scale(0.8)" class="es-tw es-tw3" style="animation-delay:-1.8s"/>
+            <path d="M0 -6 L1.3 -1.3 L6 0 L1.3 1.3 L0 6 L-1.3 1.3 L-6 0 L-1.3 -1.3 Z" transform="translate(288 58) scale(0.7)" class="es-tw es-tw1" style="animation-delay:-0.9s"/>
+            <path d="M0 -6 L1.3 -1.3 L6 0 L1.3 1.3 L0 6 L-1.3 1.3 L-6 0 L-1.3 -1.3 Z" transform="translate(118 56) scale(0.65)" class="es-tw es-tw2" style="animation-delay:-2.4s"/>
+          </g>
+          <!-- small ringed neighbour planet -->
+          <g transform="translate(346 92)" opacity="0.8">
+            <circle r="7" fill="#8b74e8" opacity="0.55"/>
+            <path d="M-5 -3 Q0 -7 5 -3 Q0 -4.6 -5 -3 Z" fill="#d9c8ff" opacity="0.6"/>
+            <ellipse rx="12" ry="3.4" fill="none" stroke="#ffd166" stroke-width="0.9" opacity="0.6" transform="rotate(-18)"/>
+          </g>
+
+          <!-- the whole breach vista is lifted so the crown, breach and climbers clear the ending card -->
+          <g transform="translate(0 -92)">
+          <!-- dawn light behind the Earth limb -->
+          <g class="es-rays">
+            <path d="M200 348 L62 -20 L104 -20 Z" fill="url(#endRays)"/>
+            <path d="M200 348 L156 -20 L200 -20 Z" fill="url(#endRays)"/>
+            <path d="M200 348 L200 -20 L244 -20 Z" fill="url(#endRays)"/>
+            <path d="M200 348 L296 -20 L338 -20 Z" fill="url(#endRays)"/>
+          </g>
+          <circle cx="200" cy="350" r="176" fill="url(#endSun)" class="es-sun" opacity="0.9"/>
+
+          <!-- Earth limb -->
+          <ellipse cx="200" cy="664" rx="344" ry="314" fill="#8ff5e0" opacity="0.3" filter="url(#endBlur)"/>
+          <ellipse cx="200" cy="664" rx="336" ry="308" fill="url(#endEarth)"/>
+          <g fill="none" stroke-linecap="round">
+            <path d="M36 392 Q122 368 212 382 T372 388" stroke="#7dffcf" stroke-width="5" opacity="0.32" filter="url(#endBlurS)"/>
+            <path d="M58 408 Q150 386 236 398 T352 402" stroke="#b58cff" stroke-width="3.4" opacity="0.28" filter="url(#endBlurS)"/>
+            <path d="M22 430 Q110 404 196 414" stroke="#6fe4ff" stroke-width="1.4" opacity="0.2"/>
+            <path d="M230 420 Q300 410 380 428" stroke="#ffe0a8" stroke-width="1.2" opacity="0.18"/>
+            <path d="M0 452 Q160 426 400 456" stroke="#9ad8ff" stroke-width="1" opacity="0.1"/>
+          </g>
+          <!-- city lights along the night side of the limb -->
+          <g fill="#ffe3a0">
+            <circle cx="74" cy="404" r="1.3" opacity="0.8"/><circle cx="86" cy="410" r="0.9" opacity="0.65"/>
+            <circle cx="98" cy="402" r="1" opacity="0.7"/><circle cx="112" cy="414" r="1.4" opacity="0.8"/>
+            <circle cx="128" cy="408" r="0.9" opacity="0.6"/><circle cx="142" cy="420" r="1.1" opacity="0.7"/>
+            <circle cx="62" cy="420" r="0.8" opacity="0.55"/><circle cx="156" cy="430" r="0.9" opacity="0.55"/>
+            <circle cx="286" cy="406" r="1.2" opacity="0.75"/><circle cx="300" cy="414" r="0.9" opacity="0.6"/>
+            <circle cx="314" cy="404" r="1.3" opacity="0.75"/><circle cx="326" cy="420" r="1" opacity="0.65"/>
+            <circle cx="340" cy="412" r="0.8" opacity="0.55"/><circle cx="268" cy="418" r="0.9" opacity="0.55"/>
+            <circle cx="356" cy="430" r="0.9" opacity="0.5"/><circle cx="246" cy="434" r="0.8" opacity="0.5"/>
+          </g>
+          <ellipse cx="200" cy="664" rx="336" ry="308" fill="none" stroke="url(#endRim)" stroke-width="2" opacity="0.9"/>
+          <ellipse cx="200" cy="668" rx="330" ry="302" fill="none" stroke="#fff0c0" stroke-width="1" opacity="0.22"/>
+
+          <!-- shattered megastructure drifting at the edges -->
+          <g class="es-drift-l">
+            <path d="M-12 192 L44 174 L72 214 L60 274 L24 314 L-16 302 Z" fill="url(#endSlab)" stroke="#b794ff" stroke-opacity="0.55" stroke-width="1"/>
+            <path d="M18 196 L40 220 L34 264 M48 198 L57 222" fill="none" stroke="#b794ff" stroke-width="2" opacity="0.85"/>
+            <path d="M78 156 L106 144 L120 168 L102 190 Z" fill="url(#endSlab)" stroke="#6fe4ff" stroke-opacity="0.6" stroke-width="1"/>
+            <path d="M82 158 L104 150" stroke="#6fe4ff" stroke-width="2" opacity="0.85"/>
+            <path d="M14 336 L32 326 L42 344 L24 358 Z" fill="#0b0820" stroke="#63f5b8" stroke-opacity="0.55" stroke-width="1"/>
+            <path d="M96 286 L110 280 L116 292 L104 300 Z" fill="#0d0924" stroke="#c4a6ff" stroke-opacity="0.5" stroke-width="0.8" class="es-shard"/>
+          </g>
+          <g class="es-drift-r">
+            <path d="M412 176 L356 166 L332 206 L342 268 L376 306 L416 292 Z" fill="url(#endSlab)" stroke="#ffd166" stroke-opacity="0.55" stroke-width="1"/>
+            <path d="M384 186 L362 212 L366 254 M354 190 L345 212" fill="none" stroke="#ffd166" stroke-width="2" opacity="0.85"/>
+            <path d="M320 142 L292 132 L280 156 L298 178 Z" fill="url(#endSlab)" stroke="#ff9a6e" stroke-opacity="0.6" stroke-width="1"/>
+            <path d="M316 144 L294 136" stroke="#ff9a6e" stroke-width="2" opacity="0.85"/>
+            <path d="M388 326 L370 316 L360 334 L378 346 Z" fill="#0b0820" stroke="#f0a6ff" stroke-opacity="0.55" stroke-width="1"/>
+            <path d="M302 280 L288 274 L282 286 L294 294 Z" fill="#0d0924" stroke="#ffd166" stroke-opacity="0.5" stroke-width="0.8" class="es-shard" style="animation-delay:-1.6s"/>
+          </g>
+
+          <!-- light column rising out of the breach -->
+          <path d="M166 348 L234 348 L300 92 L100 92 Z" fill="url(#endPillar)" opacity="0.55" class="es-beam"/>
+
+          <!-- the tower crown / breach (below the climbers) -->
+          <g>
+            <ellipse cx="200" cy="356" rx="124" ry="38" fill="url(#endSlab)" stroke="#8a6cff" stroke-opacity="0.5" stroke-width="1.2"/>
+            <path d="M-20 640 L20 640 L40 470 L64 400 L102 366 L140 352 L158 366 L138 396 L126 476 L120 640 Z" fill="url(#endSlab)" stroke="#b794ff" stroke-opacity="0.5" stroke-width="1.2"/>
+            <path d="M420 640 L380 640 L360 470 L336 400 L298 366 L260 352 L242 366 L262 396 L274 476 L280 640 Z" fill="url(#endSlab)" stroke="#ffd166" stroke-opacity="0.5" stroke-width="1.2"/>
+            <path d="M64 400 L102 366 L140 352 L158 366" fill="none" stroke="#6fe4ff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+            <path d="M336 400 L298 366 L260 352 L242 366" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+            <path d="M96 430 L108 404 L113 478" fill="none" stroke="#c4a6ff" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+            <path d="M304 430 L292 404 L287 478" fill="none" stroke="#f0a6ff" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+            <path d="M130 356 L152 340 L170 346 L162 362 L140 368 Z" fill="#0d0826" stroke="#c4a6ff" stroke-opacity="0.6" stroke-width="0.9"/>
+            <path d="M270 356 L248 340 L230 346 L238 362 L260 368 Z" fill="#0d0826" stroke="#ffd166" stroke-opacity="0.6" stroke-width="0.9"/>
+            <!-- glowing aperture -->
+            <ellipse cx="200" cy="354" rx="82" ry="28" fill="#ffd98a" opacity="0.4" filter="url(#endBlurS)"/>
+            <ellipse cx="200" cy="352" rx="66" ry="19" fill="url(#endCore)" class="es-aperture"/>
+            <path d="M134 352 Q200 390 266 352 Q200 402 134 352 Z" fill="#120b34" opacity="0.92"/>
+            <path d="M134 352 Q200 390 266 352" fill="none" stroke="#fff6da" stroke-width="2" stroke-linecap="round" opacity="0.95"/>
+            <ellipse cx="200" cy="352" rx="66" ry="19" fill="none" stroke="#fff0c4" stroke-width="1.2" opacity="0.8"/>
+            <!-- tower shaft receding below the crown -->
+            <path d="M128 388 L272 388 L318 640 L82 640 Z" fill="url(#endTower)"/>
+            <g fill="none" stroke-width="1.3" opacity="0.5">
+              <path d="M118 448 L282 448" stroke="#c4a6ff"/>
+              <path d="M112 494 L288 494" stroke="#6fe4ff"/>
+              <path d="M105 540 L295 540" stroke="#ff7a6e"/>
+              <path d="M96 586 L304 586" stroke="#ffd166"/>
+              <path d="M88 624 L312 624" stroke="#63f5b8"/>
+            </g>
+          </g>
+
+          <!-- tethers of light from the breach to each climber -->
+          <g fill="none" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 5" class="es-flow">
+            <path d="M136 304 Q150 332 186 350" stroke="#c4a6ff" opacity="0.65"/>
+            <path d="M178 276 Q184 316 195 346" stroke="#6fe4ff" opacity="0.65"/>
+            <path d="M226 266 Q222 312 205 346" stroke="#f0a6ff" opacity="0.65"/>
+            <path d="M262 294 Q250 330 214 348" stroke="#ffd166" opacity="0.65"/>
+          </g>
+
+          <!-- the waiting alien ark (nudged down inside the lifted vista so it sits at the top of the sky) -->
+          <g transform="translate(0 66)">
+            <path d="M188 128 L212 128 L252 350 L148 350 Z" fill="url(#endBeam)" class="es-beam" opacity="0.55"/>
+            <circle cx="200" cy="88" r="24" fill="none" stroke="#d9c4ff" stroke-width="1.2" class="es-ring"/>
+            <g transform="translate(200 88) rotate(-14)">
+              <ellipse rx="66" ry="17" fill="none" stroke="url(#endRing)" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.8" class="es-orbit"/>
+            </g>
+            <g transform="translate(200 88) rotate(18)">
+              <ellipse rx="48" ry="12" fill="none" stroke="#ffd166" stroke-width="1" stroke-dasharray="2 5" opacity="0.7" class="es-orbit-r"/>
+            </g>
+            <path d="M164 88 L124 78 L150 96 Z" fill="#1b1248" stroke="#6fe4ff" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M236 88 L276 78 L250 96 Z" fill="#1b1248" stroke="#ffd166" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M170 100 L140 112 L166 108 Z" fill="#160f3e" stroke="#c4a6ff" stroke-width="0.9" stroke-linejoin="round"/>
+            <path d="M230 100 L260 112 L234 108 Z" fill="#160f3e" stroke="#f0a6ff" stroke-width="0.9" stroke-linejoin="round"/>
+            <path d="M200 56 L240 88 L200 124 L160 88 Z" fill="url(#endArk)" stroke="#e6d6ff" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M200 66 L228 88 L200 114 L172 88 Z" fill="none" stroke="#b794ff" stroke-width="0.8" opacity="0.55"/>
+            <path d="M200 74 L220 88 L200 106 L180 88 Z" fill="url(#endCore)" class="es-core"/>
+            <circle cx="200" cy="88" r="3.2" fill="#ffffff"/>
+            <circle cx="160" cy="88" r="1.8" fill="#6fe4ff"/>
+            <circle cx="240" cy="88" r="1.8" fill="#ffd166"/>
+            <circle cx="200" cy="56" r="1.6" fill="#ffffff"/>
+            <ellipse cx="200" cy="124" rx="14" ry="3.5" fill="#fff3c8" opacity="0.85" class="es-pulse"/>
+          </g>
+
+          <!-- four climbers emerging into open sky -->
+          <g class="es-climbers">
+            <g transform="translate(132 286) scale(1.12)">
+              <g class="es-rise es-r1">
+                <g class="es-bob es-b1">
+                  <use href="#esClimberSym" style="--accent:#c4a6ff;--hood:#241a56;--core:#f1e8ff"/>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(176 256) scale(1.18)">
+              <g class="es-rise es-r2">
+                <g class="es-bob es-b2">
+                  <use href="#esClimberSym" style="--accent:#6fe4ff;--hood:#14305e;--core:#dff7ff"/>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(224 250) scale(1.2)">
+              <g class="es-rise es-r3">
+                <g class="es-bob es-b3">
+                  <use href="#esClimberSym" style="--accent:#f0a6ff;--hood:#3d2166;--core:#ffe6ff"/>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(268 278) scale(1.12)">
+              <g class="es-rise es-r4">
+                <g class="es-bob es-b4">
+                  <use href="#esClimberSym" style="--accent:#ffd166;--hood:#3f2242;--core:#fff0c2"/>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- rising motes of light -->
+          <g fill="#ffe9b0">
+            <circle cx="170" cy="336" r="1.3" class="es-mote" style="animation-delay:-0.2s"/>
+            <circle cx="188" cy="330" r="1.6" class="es-mote" style="animation-delay:-1.1s"/>
+            <circle cx="204" cy="338" r="1.1" class="es-mote" style="animation-delay:-2.3s"/>
+            <circle cx="220" cy="326" r="1.5" class="es-mote" style="animation-delay:-0.7s"/>
+            <circle cx="236" cy="336" r="1.2" class="es-mote" style="animation-delay:-1.7s"/>
+            <circle cx="156" cy="326" r="1" class="es-mote" style="animation-delay:-2.8s"/>
+            <circle cx="246" cy="322" r="1" fill="#c4a6ff" class="es-mote" style="animation-delay:-0.5s"/>
+            <circle cx="198" cy="318" r="0.9" fill="#6fe4ff" class="es-mote" style="animation-delay:-1.9s"/>
+          </g>
+          </g>
+        </svg>
+      </div>
+      <div class="end-scrim" aria-hidden="true"></div>
+      <div class="end-tags" aria-hidden="true" dir="ltr">
+        <span data-en="BREACH // EARTH ORBIT" data-fa="شکاف // مدار زمین" dir="rtl">شکاف // مدار زمین</span>
+        <span data-en="SIGNAL: HOME" data-fa="نشانه: خانه" dir="rtl">نشانه: خانه</span>
+      </div>
+      <div class="end-core">
+        <span class="kicker" data-en="STORY COMPLETE // 05 / 05" data-fa="داستان کامل شد // ۰۵ / ۰۵" dir="rtl">داستان کامل شد // ۰۵ / ۰۵</span>
+        <h2 class="end-title" id="end-title"><span data-lang="fa" lang="fa" dir="rtl">آزاد شدند</span><em data-lang="en" lang="en" dir="ltr">FREE</em></h2>
+        <p class="end-fa" lang="fa" dir="rtl" data-lang="fa">دهانهٔ برج شکافت؛ هر چهار نفر از میان تاج بیرون آمدند و در آسمان باز، زیر کشتی مادر، ایستادند.</p>
+        <p class="end-en" lang="en" dir="ltr" data-lang="en">The crown splits open. Four climbers rise through the breach into open sky — the waiting ark above, Earth below, the nuclear space behind them.</p>
+        <div class="end-grid" dir="ltr">
+          <div><span data-en="CLIMBER" data-fa="صعودکننده" dir="rtl">صعودکننده</span><strong id="end-climber">WRAITH</strong></div>
+          <div><span data-en="FLOORS" data-fa="طبقه‌ها" dir="rtl">طبقه‌ها</span><strong id="end-floor">225</strong></div>
+          <div><span data-en="SCORE" data-fa="امتیاز" dir="rtl">امتیاز</span><strong id="end-score">0</strong></div>
+        </div>
+        <button class="btn btn-primary" id="end-menu-btn" type="button"><span data-lang="fa" lang="fa">بازگشت به منو</span><small data-lang="en" lang="en">BACK TO MENU</small></button>
+        <button class="btn btn-ghost" id="end-again-btn" type="button"><span data-lang="fa" lang="fa">صعود دوباره</span><span data-lang="en" lang="en">CLIMB AGAIN</span></button>
+      </div>
+    </section>
+
+    <section class="story" id="story-intro" role="dialog" aria-modal="true" aria-label="داستان: سقوط در فضای هسته‌ای" data-aria-en="Story: the fall into the nuclear space" data-aria-fa="داستان: سقوط در فضای هسته‌ای" hidden>
+      <header class="story-top" dir="ltr">
+        <span class="story-brand"><span data-en="ARCHIVE 00" data-fa="بایگانی ۰۰">بایگانی ۰۰</span> <b data-en="// THE FALL" data-fa="// سقوط">// سقوط</b></span>
+        <span class="story-top-right">
+          <span class="story-count" id="story-count">۰۱ / ۰۵</span>
+          <button class="story-skip" id="story-skip" type="button" data-aria-en="Skip story" data-aria-fa="رد شدن از داستان"><span data-lang="fa" lang="fa">رد شدن</span><span data-lang="en" lang="en">SKIP</span></button>
+        </span>
+      </header>
+      <div class="story-stage" id="story-stage">
+        <svg class="story-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0b0826"/><stop offset=".55" stop-color="#1a1046"/><stop offset="1" stop-color="#06040f"/>
+            </linearGradient>
+            <linearGradient id="sSkyWarm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0d0718"/><stop offset=".52" stop-color="#24102c"/><stop offset="1" stop-color="#3a1418"/>
+            </linearGradient>
+            <linearGradient id="sSkyDeep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#05040e"/><stop offset=".6" stop-color="#0d0924"/><stop offset="1" stop-color="#05040c"/>
+            </linearGradient>
+            <linearGradient id="sSkyOpen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1d1248"/><stop offset=".45" stop-color="#7c3a78"/><stop offset=".82" stop-color="#ff9b6a"/><stop offset="1" stop-color="#ffe3a1"/>
+            </linearGradient>
+            <radialGradient id="sHaloV" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#e3d4ff" stop-opacity=".85"/><stop offset=".42" stop-color="#8f6bff" stop-opacity=".34"/><stop offset="1" stop-color="#8f6bff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sHaloY" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#fff8d8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sHaloR" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe0c8" stop-opacity=".9"/><stop offset=".4" stop-color="#ff6b5a" stop-opacity=".45"/><stop offset="1" stop-color="#ff3d6e" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sHaloC" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#eaffff" stop-opacity=".9"/><stop offset=".4" stop-color="#45dcff" stop-opacity=".4"/><stop offset="1" stop-color="#45dcff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sHaloG" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#f2fff8" stop-opacity=".9"/><stop offset=".4" stop-color="#63f5b8" stop-opacity=".4"/><stop offset="1" stop-color="#63f5b8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sEarth" cx=".36" cy=".3" r=".85">
+              <stop offset="0" stop-color="#b8e6ff"/><stop offset=".4" stop-color="#4d72e6"/><stop offset=".78" stop-color="#221e72"/><stop offset="1" stop-color="#0a0828"/>
+            </radialGradient>
+            <radialGradient id="sCore" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#ffe9b0"/><stop offset=".62" stop-color="#ff7a4a" stop-opacity=".85"/><stop offset="1" stop-color="#ff7a4a" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sSun" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#fff5c8"/><stop offset=".62" stop-color="#ffc45a" stop-opacity=".8"/><stop offset="1" stop-color="#ffc45a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="sBeam" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#ffd166" stop-opacity=".85"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="sRibbon" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b5a" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="sGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="sGlowBig" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="6"/>
+            </filter>
+          </defs>
+        </svg>
+
+        <!-- 01 · FIRST CONTACT -->
+        <article class="story-panel is-active" data-panel="0" aria-hidden="false">
+          <div class="story-art" aria-hidden="true">
+            <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice">
+              <rect width="360" height="210" fill="url(#sSky)"/>
+              <g class="sa-nebula">
+                <ellipse cx="252" cy="62" rx="128" ry="46" fill="#6b3cff" opacity=".2"/>
+                <ellipse cx="112" cy="154" rx="144" ry="38" fill="#ff5fb0" opacity=".1"/>
+                <ellipse cx="292" cy="172" rx="96" ry="28" fill="#45dcff" opacity=".1"/>
+              </g>
+              <g fill="none" stroke="#b794ff" stroke-opacity=".13">
+                <circle cx="266" cy="72" r="86"/><circle cx="266" cy="72" r="118"/><circle cx="266" cy="72" r="152"/>
+              </g>
+              <g fill="#f4ecff">
+                <circle class="sa-twinkle" cx="24" cy="26" r="1.1"/><circle cx="62" cy="16" r=".8" opacity=".6"/>
+                <circle cx="108" cy="38" r="1.2" opacity=".8"/><circle cx="154" cy="18" r=".9" opacity=".65"/>
+                <circle cx="196" cy="44" r=".8" opacity=".55"/><circle cx="226" cy="14" r="1.2" opacity=".8"/>
+                <circle cx="330" cy="30" r="1" opacity=".7"/><circle cx="342" cy="118" r=".9" opacity=".6"/>
+                <circle cx="312" cy="152" r="1.1" opacity=".55"/><circle cx="20" cy="92" r=".8" opacity=".5"/>
+                <circle class="sa-twinkle" cx="180" cy="82" r=".9" opacity=".7"/><circle cx="246" cy="128" r=".8" opacity=".45"/>
+                <circle cx="62" cy="112" r=".7" opacity=".45"/><circle cx="130" cy="98" r=".7" opacity=".4"/>
+              </g>
+              <path d="M58 46 L76 38 L92 44 M300 106 L316 98 L330 104" fill="none" stroke="#b794ff" stroke-opacity=".22" stroke-width=".7" stroke-dasharray="2 4"/>
+              <!-- Earth -->
+              <g transform="translate(46 171)">
+                <circle r="46" fill="url(#sHaloC)" opacity=".5"/>
+                <circle r="27" fill="url(#sEarth)" stroke="#9ad8ff" stroke-opacity=".6" stroke-width=".8"/>
+                <path d="M-19 -11 q8 -7 17 -3 q5 6 -4 10 q-10 3 -13 -2 Z" fill="#63f5b8" opacity=".42"/>
+                <path d="M2 6 q10 -4 15 3 q-2 9 -11 9 q-7 -3 -4 -12 Z" fill="#63f5b8" opacity=".34"/>
+                <path d="M-6 -20 q8 2 10 8 q-6 3 -10 0 Z" fill="#b8ffd8" opacity=".25"/>
+                <path d="M-25 2 a27 27 0 0 1 23 -27" fill="none" stroke="#eef9ff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>
+                <g fill="#ffe6a8" opacity=".85"><circle cx="-8" cy="2" r=".9"/><circle cx="4" cy="-6" r=".8"/><circle cx="10" cy="12" r=".9"/><circle cx="-12" cy="12" r=".7"/><circle cx="16" cy="-2" r=".7"/></g>
+                <g fill="none" stroke="#9ad8ff" stroke-linecap="round" class="sa-waves">
+                  <path d="M25 -17 A 34 34 0 0 1 39 -37" stroke-width="1.5" opacity=".9"/>
+                  <path d="M33 -23 A 50 50 0 0 1 53 -51" stroke-width="1.25" opacity=".62"/>
+                  <path d="M41 -29 A 66 66 0 0 1 67 -65" stroke-width="1.05" opacity=".42"/>
+                  <path d="M49 -35 A 84 84 0 0 1 83 -79" stroke-width=".9" opacity=".26"/>
+                </g>
+              </g>
+              <!-- the invitation -->
+              <path class="sa-flow" d="M98 122 Q 168 76 238 74" fill="none" stroke="#e879f9" stroke-opacity=".6" stroke-width="1.3" stroke-dasharray="2 7" stroke-linecap="round"/>
+              <!-- mothership -->
+              <g transform="translate(264 68)">
+                <circle r="62" fill="url(#sHaloV)"/>
+                <g class="sa-orbit" fill="none" stroke="#b794ff">
+                  <ellipse rx="50" ry="17" stroke-width="1.4" stroke-opacity=".9" stroke-dasharray="28 9"/>
+                  <ellipse rx="50" ry="17" stroke-width="1.1" stroke-opacity=".62" transform="rotate(60)" stroke-dasharray="12 8"/>
+                  <ellipse rx="50" ry="17" stroke-width="1.1" stroke-opacity=".62" transform="rotate(120)" stroke-dasharray="18 9"/>
+                </g>
+                <g class="sa-orbit-rev" fill="none" stroke="#e879f9">
+                  <circle r="32" stroke-width="1" stroke-opacity=".6" stroke-dasharray="3 6"/>
+                  <circle r="40" stroke-width=".7" stroke-opacity=".3" stroke-dasharray="1.5 9"/>
+                </g>
+                <path d="M0 -23 L16 0 L0 23 L-16 0 Z" fill="#1c1148" stroke="#f2e8ff" stroke-width="1.6"/>
+                <path d="M0 -15 L8.5 0 L0 15 L-8.5 0 Z" fill="#e879f9" class="sa-pulse" filter="url(#sGlow)"/>
+                <circle r="3.4" fill="#fff7ff" class="sa-pulse"/>
+                <g fill="#c9b2ff"><circle cx="-43" cy="-30" r="2.1"/><circle cx="44" cy="28" r="1.8"/><circle cx="43" cy="-34" r="1.4"/><circle cx="-38" cy="36" r="1.3" opacity=".7"/></g>
+                <path d="M0 25 L0 46" stroke="#e879f9" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="3 4"/>
+              </g>
+              <!-- probes -->
+              <g fill="none" stroke="#9ad8ff" stroke-width="1.2">
+                <path d="M186 26 l8 -4.5 l8 4.5 l-8 4.5 Z" opacity=".85"/><circle cx="194" cy="26" r="1.3" fill="#9ad8ff"/>
+                <path d="M126 58 l6 -3.5 l6 3.5 l-6 3.5 Z" opacity=".7"/><circle cx="132" cy="58" r="1" fill="#9ad8ff"/>
+                <path d="M312 92 l5 -3 l5 3 l-5 3 Z" opacity=".55"/>
+              </g>
+              <path d="M194 26 L214 40 M132 58 L146 56" stroke="#9ad8ff" stroke-opacity=".28" stroke-width=".8" stroke-dasharray="1.5 3"/>
+              <g class="sa-sparkle" fill="#fff2ff"><path d="M112 74 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z"/></g>
+            </svg>
+          </div>
+          <div class="story-copy">
+            <span class="story-kicker" data-en="01 // FIRST CONTACT" data-fa="۰۱ // نخستین تماس" dir="rtl">۰۱ // نخستین تماس</span>
+            <h2 class="story-title">
+              <span class="story-title-fa" lang="fa" dir="rtl" data-lang="fa">صدایی از زمین</span>
+              <em class="story-title-en" lang="en" dir="ltr" data-lang="en">THEY CAME TO MEET US</em>
+            </h2>
+            <p class="story-fa" lang="fa" dir="rtl" data-lang="fa">موجوداتی مرموز از آن سوی ستاره‌ها پیام انسان را شنیدند و برای دیدار آمدند.</p>
+            <p class="story-en" lang="en" dir="ltr" data-lang="en">Mysterious visitors heard humanity's call across the dark — and came to meet us.</p>
+          </div>
+        </article>
+        <!-- 02 · THE PULL -->
+        <article class="story-panel" data-panel="1" aria-hidden="true">
+          <div class="story-art" aria-hidden="true">
+            <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <clipPath id="s2Planet"><circle cx="120" cy="236" r="142"/></clipPath>
+              </defs>
+              <rect width="360" height="210" fill="url(#sSkyWarm)"/>
+              <g fill="#f4ecff">
+                <circle class="sa-twinkle" cx="24" cy="24" r="1" opacity=".7"/><circle cx="74" cy="34" r=".8" opacity=".5"/>
+                <circle cx="160" cy="16" r="1" opacity=".65"/><circle cx="298" cy="14" r="1.1" opacity=".7"/>
+                <circle cx="340" cy="58" r=".8" opacity=".5"/><circle cx="322" cy="126" r="1" opacity=".55"/>
+                <circle cx="208" cy="24" r=".7" opacity=".5"/><circle cx="266" cy="104" r=".8" opacity=".45"/>
+                <circle cx="30" cy="70" r=".8" opacity=".45"/>
+              </g>
+              <!-- Earth limb under a nuclear glow -->
+              <g clip-path="url(#s2Planet)">
+                <circle cx="120" cy="236" r="142" fill="url(#sEarth)"/>
+                <circle cx="120" cy="96" r="92" fill="url(#sHaloY)" opacity=".7"/>
+                <g fill="none" stroke="#b8d6ff" stroke-opacity=".18" stroke-width=".8">
+                  <ellipse cx="120" cy="236" rx="142" ry="42"/>
+                  <ellipse cx="120" cy="236" rx="142" ry="86"/>
+                  <ellipse cx="120" cy="236" rx="142" ry="126"/>
+                  <ellipse cx="120" cy="236" rx="56" ry="142"/>
+                  <ellipse cx="120" cy="236" rx="102" ry="142"/>
+                </g>
+                <g fill="#63f5b8" opacity=".2">
+                  <path d="M18 146 q28 -12 50 4 q10 17 -13 19 q-31 4 -37 -23 Z"/>
+                  <path d="M170 122 q34 -8 46 12 q-6 22 -32 18 q-22 -8 -14 -30 Z"/>
+                  <path d="M62 190 q20 -6 34 6 q-4 14 -24 10 q-14 -6 -10 -16 Z"/>
+                  <path d="M214 168 q22 -4 30 8 q-6 12 -24 8 q-10 -6 -6 -16 Z"/>
+                </g>
+                <!-- reactor city on the limb -->
+                <g>
+                  <path d="M108 98.6 a12 12 0 0 1 24 0 Z" fill="#190f31" stroke="#ffd166" stroke-width="1.1"/>
+                  <path d="M114 98.6 a6 6 0 0 1 12 0 Z" fill="#ffd166" opacity=".7" class="sa-pulse"/>
+                  <rect x="117" y="87" width="6" height="4.5" rx="1" fill="#2a1740" stroke="#ffd166" stroke-width=".7"/>
+                  <path d="M78 99 a9 9 0 0 1 18 0 Z" fill="#190f31" stroke="#ffd166" stroke-width=".9" opacity=".85"/>
+                  <path d="M84 99 a3 3 0 0 1 6 0 Z" fill="#ffb04a" opacity=".7"/>
+                  <path d="M157 104 a8 8 0 0 1 16 0 Z" fill="#190f31" stroke="#ffd166" stroke-width=".9" opacity=".85"/>
+                  <path d="M162 104 a3 3 0 0 1 6 0 Z" fill="#ffb04a" opacity=".7"/>
+                  <path d="M96 98 V89 M141 99 V92 M150 101 V95" stroke="#ffd166" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>
+                  <g fill="#ffe6a8"><circle cx="104" cy="104" r=".9"/><circle cx="134" cy="104" r=".9"/><circle cx="72" cy="104" r=".8"/><circle cx="178" cy="110" r=".8"/></g>
+                </g>
+              </g>
+              <!-- atmosphere rim -->
+              <circle cx="120" cy="236" r="144" fill="none" stroke="#ffd166" stroke-opacity=".34" stroke-width="3" filter="url(#sGlowBig)"/>
+              <path d="M-16 204 A 142 142 0 0 1 258 204" fill="none" stroke="#ffd8a0" stroke-opacity=".4" stroke-width="1" transform="translate(0 -2)"/>
+              <!-- nuclear resonance rings -->
+              <g fill="none" stroke="#ffd166" filter="url(#sGlow)">
+                <ellipse class="sa-ring" cx="120" cy="92" rx="34" ry="11" stroke-opacity=".62" stroke-width="1.4"/>
+                <ellipse class="sa-ring" cx="120" cy="92" rx="58" ry="18" stroke-opacity=".42" stroke-width="1.2" style="animation-delay:-.7s"/>
+                <ellipse class="sa-ring" cx="120" cy="92" rx="86" ry="26" stroke-opacity=".3" stroke-width="1.1" style="animation-delay:-1.4s"/>
+                <ellipse class="sa-ring" cx="120" cy="92" rx="118" ry="36" stroke-opacity=".18" stroke-width="1" style="animation-delay:-2.1s"/>
+              </g>
+              <!-- gravity ribbon between the core and the ship -->
+              <path d="M114 92 Q 170 28 258 46 L 266 64 Q 188 54 130 98 Z" fill="url(#sRibbon)" opacity=".5" filter="url(#sGlowBig)"/>
+              <!-- original course (before the anomaly) -->
+              <path d="M362 20 C 324 24 294 38 262 56 C 226 60 188 48 160 42 C 120 38 84 44 18 40" fill="none" stroke="#9ad8ff" stroke-opacity=".42" stroke-width="1.1" stroke-dasharray="5 5"/>
+              <path d="M42 40 l8 -3.5 v7 Z" fill="#9ad8ff" opacity=".55"/>
+              <!-- actual diverted course -->
+              <g fill="none" stroke-linecap="round">
+                <path class="sa-flow" d="M126 92 C 158 58 202 44 250 55" stroke="#ffd166" stroke-opacity=".6" stroke-width="1.6" stroke-dasharray="5 7"/>
+                <path class="sa-flow" d="M122 98 C 156 88 208 80 256 64" stroke="#ff9a5c" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="3 7" style="animation-delay:-.5s"/>
+              </g>
+              <!-- interference arcs -->
+              <path class="sa-fritz" d="M150 84 L162 73 L170 83 L186 67 L194 77 L210 63 L218 71 L238 59" fill="none" stroke="#ff6b6b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" filter="url(#sGlow)"/>
+              <path class="sa-fritz" d="M136 94 L148 87 L155 93 L168 85" fill="none" stroke="#ffb04a" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:-.9s"/>
+              <!-- visitor ship caught in the pull -->
+              <g transform="translate(262 56) rotate(26)">
+                <circle r="34" fill="url(#sHaloR)" opacity=".7"/>
+                <g class="sa-orbit" fill="none" stroke="#b794ff">
+                  <ellipse rx="35" ry="12" stroke-width="1.3" stroke-opacity=".9" stroke-dasharray="20 7"/>
+                  <ellipse rx="35" ry="12" stroke-width="1" stroke-opacity=".58" transform="rotate(62)" stroke-dasharray="10 6"/>
+                  <ellipse rx="35" ry="12" stroke-width="1" stroke-opacity=".58" transform="rotate(-58)" stroke-dasharray="14 8"/>
+                </g>
+                <circle r="19" fill="none" stroke="#ff6b6b" stroke-width="1" stroke-dasharray="3 4" class="sa-fritz" opacity=".8"/>
+                <path d="M0 -16 L11 0 L0 16 L-11 0 Z" fill="#1c1148" stroke="#f2e8ff" stroke-width="1.5"/>
+                <path d="M0 -10 L6 0 L0 10 L-6 0 Z" fill="#e879f9" class="sa-pulse"/>
+                <circle r="2.6" fill="#fff7ff" class="sa-pulse"/>
+              </g>
+              <!-- system warning glyphs -->
+              <g transform="translate(302 34)">
+                <circle r="13" fill="#ff6b5a" opacity=".14" class="sa-pulse"/>
+                <path d="M0 -8 L8.5 6.5 H-8.5 Z" fill="#241026" stroke="#ffd166" stroke-width="1.2" stroke-linejoin="round"/>
+                <path d="M0 -2.8 V2 M0 4.2 V4.8" stroke="#ffd166" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(232 28) scale(.72)">
+                <path d="M0 -8 L8.5 6.5 H-8.5 Z" fill="#241026" stroke="#ff8a5c" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M0 -2.8 V2 M0 4.2 V4.8" stroke="#ff8a5c" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+              <g fill="none" stroke="#ffd166" stroke-opacity=".45" stroke-width=".9">
+                <path d="M286 44 q-6 4 -10 8 M294 46 q-3 6 -4 10" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <div class="story-copy">
+            <span class="story-kicker" data-en="02 // SYSTEM ANOMALY" data-fa="۰۲ // ناهنجاری سامانه" dir="rtl">۰۲ // ناهنجاری سامانه</span>
+            <h2 class="story-title">
+              <span class="story-title-fa" lang="fa" dir="rtl" data-lang="fa">واکنش عجیب</span>
+              <em class="story-title-en" lang="en" dir="ltr" data-lang="en">THE PULL OF THE ATOM</em>
+            </h2>
+            <p class="story-fa" lang="fa" dir="rtl" data-lang="fa">اما سامانه‌شان با فناوری هسته‌ای زمین واکنشی عجیب داد؛ چیزی در آن‌سو آن‌ها را به سوی خود کشید.</p>
+            <p class="story-en" lang="en" dir="ltr" data-lang="en">But their systems had never touched nuclear technology. It answered with a strange reaction — and pulled them in.</p>
+          </div>
+        </article>
+        <!-- 03 · THE FALL -->
+        <article class="story-panel" data-panel="2" aria-hidden="true">
+          <div class="story-art" aria-hidden="true">
+            <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="s3Trail" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f2e8ff" stop-opacity="0"/><stop offset="1" stop-color="#e879f9" stop-opacity=".8"/>
+                </linearGradient>
+                <radialGradient id="s3Vignette" cx=".5" cy=".56" r=".62">
+                  <stop offset=".45" stop-color="#05040e" stop-opacity="0"/><stop offset="1" stop-color="#04030b" stop-opacity=".92"/>
+                </radialGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#sSkyDeep)"/>
+              <!-- shaft spokes -->
+              <g stroke="#ffd8a0" stroke-opacity=".13" stroke-width="1">
+                <path d="M180 122 L360 60 M180 122 L360 122 M180 122 L360 186 M180 122 L180 210 M180 122 L0 186 M180 122 L0 122 M180 122 L0 58 M180 122 L180 0"/>
+                <path d="M180 122 L326 34 M180 122 L326 204 M180 122 L34 34 M180 122 L34 204" stroke-opacity=".08"/>
+              </g>
+              <!-- red-shift walls -->
+              <g class="sa-nebula">
+                <ellipse cx="180" cy="122" rx="176" ry="86" fill="#3a1238" opacity=".55"/>
+                <ellipse cx="64" cy="172" rx="90" ry="50" fill="#120a28" opacity=".8"/>
+                <ellipse cx="306" cy="172" rx="90" ry="50" fill="#120a28" opacity=".8"/>
+              </g>
+              <!-- reactor machinery frames -->
+              <g fill="#070512" stroke-width=".9">
+                <path d="M0 132 L22 132 L30 108 L44 108 L50 160 L64 172 L64 210 H0 Z" stroke="#45dcff" stroke-opacity=".34"/>
+                <path d="M360 144 L336 144 L326 118 L310 118 L304 166 L290 178 L290 210 H360 Z" stroke="#ff8a5c" stroke-opacity=".34"/>
+                <g fill="none" stroke-width="1.4" stroke-linecap="round">
+                  <path d="M12 150 V196 M20 144 V190" stroke="#45dcff" stroke-opacity=".35"/>
+                  <path d="M346 158 V198 M338 152 V194" stroke="#ff8a5c" stroke-opacity=".35"/>
+                </g>
+                <g fill="#63f5b8" opacity=".5"><circle cx="12" cy="158" r="1.1"/><circle cx="20" cy="176" r="1"/><circle cx="346" cy="166" r="1.1"/><circle cx="338" cy="184" r="1"/></g>
+              </g>
+              <!-- shaft rings receding into the core -->
+              <g fill="none" filter="url(#sGlow)">
+                <ellipse class="sa-ring" cx="180" cy="122" rx="190" ry="78" stroke="#8f6bff" stroke-opacity=".34" stroke-width="1.3"/>
+                <ellipse class="sa-ring" cx="180" cy="122" rx="154" ry="60" stroke="#b794ff" stroke-opacity=".4" stroke-width="1.3" style="animation-delay:-.6s" stroke-dasharray="30 12 6 12"/>
+                <ellipse class="sa-ring" cx="180" cy="122" rx="120" ry="46" stroke="#e879f9" stroke-opacity=".46" stroke-width="1.4" style="animation-delay:-1.2s"/>
+                <ellipse class="sa-ring" cx="180" cy="122" rx="90" ry="33" stroke="#ff8a5c" stroke-opacity=".55" stroke-width="1.5" style="animation-delay:-1.8s" stroke-dasharray="24 8"/>
+                <ellipse class="sa-ring" cx="180" cy="122" rx="62" ry="22" stroke="#ffd166" stroke-opacity=".68" stroke-width="1.6" style="animation-delay:-2.4s"/>
+                <ellipse class="sa-ring" cx="180" cy="122" rx="36" ry="13" stroke="#ffe9b0" stroke-opacity=".85" stroke-width="1.7" style="animation-delay:-3s"/>
+              </g>
+              <!-- core glare -->
+              <circle cx="180" cy="122" r="86" fill="url(#sCore)"/>
+              <circle cx="180" cy="122" r="30" fill="url(#sHaloY)"/>
+              <g class="sa-spin-slow" style="transform-origin:180px 122px">
+                <path d="M180 96 L186 116 L206 122 L186 128 L180 148 L174 128 L154 122 L174 116 Z" fill="#fff8e0" opacity=".85"/>
+              </g>
+              <circle cx="180" cy="122" r="6" fill="#ffffff" class="sa-pulse" filter="url(#sGlow)"/>
+              <!-- torn crust at the surface -->
+              <path d="M0 0 H360 V8 L238 8 L228 22 L216 12 L206 27 L194 14 L184 30 L174 14 L162 25 L152 12 L140 27 L128 8 L0 10 Z" fill="#090614" stroke="#b794ff" stroke-opacity=".5" stroke-width=".9"/>
+              <g fill="none" stroke="#ffd166" stroke-opacity=".42" stroke-width="1.6" stroke-linecap="round">
+                <path d="M24 3 l5 5 M38 3 l5 5 M52 3 l5 5 M66 3 l5 5 M98 4 l4 4 M112 4 l4 4 M258 4 l4 4 M272 4 l4 4 M300 3 l5 5 M314 3 l5 5 M328 3 l5 5 M342 3 l5 5"/>
+              </g>
+              <path d="M146 10 l8 8 M214 10 l-7 8" stroke="#e879f9" stroke-opacity=".5" stroke-width=".9"/>
+              <!-- the fall -->
+              <path d="M170 4 H190 L185 46 H175 Z" fill="url(#s3Trail)" opacity=".75"/>
+              <path d="M160 6 L164 40 M200 6 L196 40" stroke="#e879f9" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="6 4"/>
+              <g class="sa-fall">
+                <ellipse cx="180" cy="52" rx="30" ry="11" fill="none" stroke="#e879f9" stroke-opacity=".55" stroke-width="1.3" class="sa-shock"/>
+                <circle cx="180" cy="52" r="30" fill="url(#sHaloV)" opacity=".9"/>
+                <g transform="translate(180 52) rotate(154)">
+                  <g class="sa-orbit" fill="none" stroke="#b794ff">
+                    <ellipse rx="27" ry="9" stroke-width="1.2" stroke-opacity=".9" stroke-dasharray="16 6"/>
+                    <ellipse rx="27" ry="9" stroke-width=".9" stroke-opacity=".55" transform="rotate(62)" stroke-dasharray="8 6"/>
+                    <ellipse rx="27" ry="9" stroke-width=".9" stroke-opacity=".55" transform="rotate(-58)" stroke-dasharray="10 7"/>
+                  </g>
+                  <path d="M0 -13 L9 0 L0 13 L-9 0 Z" fill="#1c1148" stroke="#f2e8ff" stroke-width="1.4"/>
+                  <path d="M0 -8 L5 0 L0 8 L-5 0 Z" fill="#e879f9" class="sa-pulse"/>
+                  <circle r="2.2" fill="#fff7ff"/>
+                </g>
+              </g>
+              <!-- debris -->
+              <g stroke-width=".8" fill="#120c2a">
+                <path d="M118 32 l9 -6 l7 8 l-8 6 Z" stroke="#ffd166" stroke-opacity=".6" class="sa-bob"/>
+                <path d="M238 28 l10 -4 l4 9 l-9 4 Z" stroke="#b794ff" stroke-opacity=".6" class="sa-bob" style="animation-delay:-1.1s"/>
+                <path d="M252 58 l7 5 l-6 6 l-5 -5 Z" stroke="#e879f9" stroke-opacity=".55" class="sa-bob" style="animation-delay:-.5s"/>
+                <path d="M102 62 l8 -3 l3 8 l-8 3 Z" stroke="#45dcff" stroke-opacity=".55" class="sa-bob" style="animation-delay:-1.6s"/>
+                <path d="M136 76 l5 4 l-4 5 l-5 -4 Z" stroke="#ff8a5c" stroke-opacity=".5" opacity=".8"/>
+                <path d="M230 82 l6 -4 l4 6 l-6 4 Z" stroke="#63f5b8" stroke-opacity=".4" opacity=".7"/>
+              </g>
+              <rect width="360" height="210" fill="url(#s3Vignette)"/>
+            </svg>
+          </div>
+          <div class="story-copy">
+            <span class="story-kicker" data-en="03 // THE FALL" data-fa="۰۳ // سقوط" dir="rtl">۰۳ // سقوط</span>
+            <h2 class="story-title">
+              <span class="story-title-fa" lang="fa" dir="rtl" data-lang="fa">سقوط در فضای هسته‌ای</span>
+              <em class="story-title-en" lang="en" dir="ltr" data-lang="en">DOWN INTO THE NUCLEAR SPACE</em>
+            </h2>
+            <p class="story-fa" lang="fa" dir="rtl" data-lang="fa">کشیده شدند و در دل زمین به فضای هسته‌ای افتادند؛ جهانِ بسته‌ای از پرتو، واکنش زنجیره‌ای و نور خام.</p>
+            <p class="story-en" lang="en" dir="ltr" data-lang="en">Drawn off course, they plunged into Earth's nuclear space — a sealed strata of chain reactions and raw light.</p>
+          </div>
+        </article>
+        <!-- 04 · THE FUSION -->
+        <article class="story-panel" data-panel="3" aria-hidden="true">
+          <div class="story-art" aria-hidden="true">
+            <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="s4Tower" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#150f36"/><stop offset="1" stop-color="#05040c"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#sSkyDeep)"/>
+              <circle cx="134" cy="76" r="84" fill="url(#sHaloV)" opacity=".62"/>
+              <circle cx="226" cy="76" r="84" fill="url(#sHaloC)" opacity=".42"/>
+              <circle cx="226" cy="84" r="64" fill="url(#sHaloY)" opacity=".4"/>
+              <!-- perspective grid -->
+              <g fill="none" stroke="#b794ff" stroke-opacity=".13" stroke-width=".8">
+                <path d="M180 40 L-10 208 M180 40 L62 210 M180 40 L122 210 M180 40 L238 210 M180 40 L298 210 M180 40 L370 208"/>
+                <path d="M0 142 H360 M0 160 H360 M0 182 H360 M0 206 H360" stroke-opacity=".08"/>
+              </g>
+              <g fill="#f4ecff">
+                <circle class="sa-twinkle" cx="34" cy="30" r="1" opacity=".7"/><circle cx="70" cy="16" r=".8" opacity=".5"/>
+                <circle cx="298" cy="22" r="1" opacity=".65"/><circle cx="334" cy="52" r=".8" opacity=".5"/>
+                <circle cx="316" cy="102" r=".9" opacity=".45"/><circle cx="52" cy="118" r=".8" opacity=".45"/>
+                <circle cx="24" cy="74" r=".8" opacity=".4"/><circle cx="160" cy="14" r=".7" opacity=".5"/>
+              </g>
+              <!-- alien sigils: left side -->
+              <g fill="none" stroke="#b794ff" stroke-width="1">
+                <path d="M64 58 l10 -7 l10 7 l-10 7 Z" opacity=".7"/>
+                <circle cx="74" cy="58" r="2" fill="#e879f9" stroke="none" class="sa-pulse"/>
+                <path d="M44 96 l7 -5 l7 5 l-7 5 Z" opacity=".5"/>
+                <path d="M74 58 L58 91 M84 58 L110 46" opacity=".3" stroke-dasharray="2 4"/>
+                <path d="M104 34 q8 -8 16 0 q-8 8 -16 0 Z" opacity=".55"/>
+              </g>
+              <!-- reactor sigils: right side -->
+              <g fill="none" stroke="#ffd166" stroke-width="1" opacity=".75">
+                <circle cx="292" cy="58" r="9"/><circle cx="292" cy="58" r="2.4" fill="#ffd166"/>
+                <ellipse cx="292" cy="58" rx="16" ry="5.5" transform="rotate(32 292 58)" opacity=".6"/>
+                <ellipse cx="292" cy="58" rx="16" ry="5.5" transform="rotate(-32 292 58)" opacity=".6"/>
+                <path d="M306 96 h14 M306 102 h9 M306 108 h12" stroke="#45dcff" stroke-linecap="round" opacity=".6"/>
+              </g>
+              <!-- twin origin rings -->
+              <g class="sa-orbit" style="transform-origin:146px 78px" fill="none" stroke="#b794ff">
+                <ellipse cx="146" cy="78" rx="54" ry="17" transform="rotate(-24 146 78)" stroke-width="1.2" stroke-opacity=".75" stroke-dasharray="22 9"/>
+              </g>
+              <g class="sa-orbit" style="transform-origin:214px 78px" fill="none" stroke="#45dcff">
+                <ellipse cx="214" cy="78" rx="54" ry="17" stroke-width="1.2" stroke-opacity=".75" stroke-dasharray="18 8"/>
+                <ellipse cx="214" cy="78" rx="54" ry="17" transform="rotate(60 214 78)" stroke-width="1" stroke-opacity=".55" stroke-dasharray="10 7"/>
+                <ellipse cx="214" cy="78" rx="54" ry="17" transform="rotate(120 214 78)" stroke-width="1" stroke-opacity=".55" stroke-dasharray="14 7"/>
+              </g>
+              <circle cx="146" cy="78" r="42" fill="#8f6bff" opacity=".1"/>
+              <circle cx="146" cy="78" r="42" fill="none" stroke="#b794ff" stroke-width="2"/>
+              <circle cx="146" cy="78" r="33" fill="none" stroke="#e879f9" stroke-width=".9" stroke-dasharray="3 6" class="sa-orbit-rev" style="transform-origin:146px 78px"/>
+              <circle cx="214" cy="78" r="42" fill="#ffb347" opacity=".08"/>
+              <circle cx="214" cy="78" r="42" fill="none" stroke="#ffd166" stroke-width="2"/>
+              <circle cx="214" cy="78" r="33" fill="none" stroke="#45dcff" stroke-width=".9" stroke-dasharray="3 6" class="sa-orbit-rev" style="transform-origin:214px 78px"/>
+              <!-- fusion lens -->
+              <ellipse cx="180" cy="78" rx="17" ry="34" fill="#ffd6ff" opacity=".75" filter="url(#sGlowBig)"/>
+              <ellipse cx="180" cy="78" rx="10" ry="26" fill="#fff6ff" opacity=".85" class="sa-pulse"/>
+              <path d="M180 108 V210" stroke="#ffffff" stroke-opacity=".26" stroke-width="1"/>
+              <!-- conduits weaving into the tower -->
+              <g fill="none" stroke-linecap="round">
+                <path class="sa-flow" d="M140 116 C 122 134 160 142 148 158 C 138 172 166 180 154 198" stroke="#b794ff" stroke-width="2" stroke-opacity=".72"/>
+                <path class="sa-flow" d="M220 116 C 238 134 200 142 212 158 C 222 172 194 180 206 198" stroke="#45dcff" stroke-width="2" stroke-opacity=".72" style="animation-delay:-.6s"/>
+                <path class="sa-flow" d="M180 112 C 164 132 196 146 180 162 C 168 174 192 188 180 204" stroke="#ffd166" stroke-width="1.4" stroke-opacity=".7" style="animation-delay:-.3s"/>
+                <path d="M146 114 C 176 136 196 154 218 178" stroke="#e879f9" stroke-width="1.2" stroke-opacity=".5" stroke-dasharray="4 5"/>
+                <path d="M214 114 C 184 136 164 154 142 178" stroke="#b794ff" stroke-width="1.2" stroke-opacity=".5" stroke-dasharray="4 5"/>
+              </g>
+              <!-- fused megastructure: five stacked tiers -->
+              <g stroke-linejoin="round">
+                <path d="M158 122 H202 L208 137 H152 Z" fill="url(#s4Tower)" stroke="#b794ff" stroke-width="1.2"/>
+                <path d="M159 124 H201" stroke="#f2e8ff" stroke-width="1.5" opacity=".85"/>
+                <path d="M152 137 H208 L216 154 H144 Z" fill="#071018" stroke="#45dcff" stroke-width="1.2"/>
+                <path d="M154 139 H206" stroke="#c8f6ff" stroke-width="1.4" opacity=".8"/>
+                <path d="M144 154 H216 L225 172 H135 Z" fill="#170808" stroke="#ff8a5c" stroke-width="1.2"/>
+                <path d="M146 156 H214" stroke="#ffe0c8" stroke-width="1.4" opacity=".75"/>
+                <path d="M135 172 H225 L235 190 H125 Z" fill="#161005" stroke="#ffd166" stroke-width="1.2"/>
+                <path d="M137 174 H223" stroke="#fff4cf" stroke-width="1.4" opacity=".8"/>
+                <path d="M125 190 H235 L246 210 H114 Z" fill="#05130d" stroke="#63f5b8" stroke-width="1.2"/>
+                <path d="M127 192 H233" stroke="#d8ffee" stroke-width="1.4" opacity=".75"/>
+                <g fill="none" stroke="#05040c" stroke-width="1" opacity=".8">
+                  <path d="M166 145 v9 M180 145 v9 M194 145 v9 M158 163 v9 M180 163 v9 M202 163 v9 M148 181 v9 M180 181 v9 M212 181 v9 M138 199 v11 M164 199 v11 M196 199 v11 M222 199 v11"/>
+                </g>
+                <g fill="#c8f6ff"><circle cx="168" cy="148" r="1" class="sa-twinkle"/><circle cx="192" cy="148" r="1" class="sa-twinkle"/><circle cx="180" cy="166" r="1" fill="#ffd166"/><circle cx="158" cy="185" r="1" fill="#b794ff"/><circle cx="204" cy="185" r="1" fill="#e879f9"/><circle cx="176" cy="202" r="1" fill="#63f5b8"/><circle cx="152" cy="148" r=".8" fill="#b794ff"/></g>
+              </g>
+              <!-- fusion halos wrapping the tiers -->
+              <g fill="none" filter="url(#sGlow)">
+                <ellipse class="sa-ring" cx="180" cy="146" rx="46" ry="9" stroke="#45dcff" stroke-opacity=".5" stroke-width="1.1"/>
+                <ellipse class="sa-ring" cx="180" cy="181" rx="62" ry="11" stroke="#ffd166" stroke-opacity=".42" stroke-width="1.1" style="animation-delay:-1.2s"/>
+              </g>
+              <!-- crown spire + light into the sky -->
+              <path d="M174 100 H186 L180 42 Z" fill="url(#sBeam)" opacity=".7"/>
+              <path d="M180 96 V120" stroke="#f2e8ff" stroke-width="1.3"/>
+              <path d="M180 92 l6 8 l-6 8 l-6 -8 Z" fill="#e879f9" class="sa-pulse" filter="url(#sGlow)"/>
+              <path d="M180 88 l3 4 l-3 4 l-3 -4 Z" fill="#fff7ff"/>
+              <!-- sparks at the seam -->
+              <g fill="#fff2ff">
+                <circle class="sa-twinkle" cx="172" cy="66" r="1.3"/><circle class="sa-twinkle" cx="190" cy="92" r="1.1" style="animation-delay:-.8s"/>
+                <circle class="sa-twinkle" cx="168" cy="98" r="1" style="animation-delay:-1.4s"/><circle class="sa-twinkle" cx="194" cy="58" r=".9" style="animation-delay:-.4s"/>
+              </g>
+            </svg>
+          </div>
+          <div class="story-copy">
+            <span class="story-kicker" data-en="04 // THE FUSION" data-fa="۰۴ // هم‌جوشی" dir="rtl">۰۴ // هم‌جوشی</span>
+            <h2 class="story-title">
+              <span class="story-title-fa" lang="fa" dir="rtl" data-lang="fa">فناوری بیگانه، هستهٔ زمین</span>
+              <em class="story-title-en" lang="en" dir="ltr" data-lang="en">ALIEN TECH × NUCLEAR SPACE</em>
+            </h2>
+            <p class="story-fa" lang="fa" dir="rtl" data-lang="fa">فناوری بیگانه با فضای هسته‌ای درهم‌آمیخت و این برج شگفت را ساخت؛ بازی همان جایی است که تو می‌بینی.</p>
+            <p class="story-en" lang="en" dir="ltr" data-lang="en">Alien technology fused with the nuclear space and became this impossible megastructure — the world you are about to climb.</p>
+          </div>
+        </article>
+        <!-- 05 · FIVE STRATA TO FREEDOM -->
+        <article class="story-panel" data-panel="4" aria-hidden="true">
+          <div class="story-art" aria-hidden="true">
+            <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="s5Ground" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#0c0920"/><stop offset="1" stop-color="#04030a"/>
+                </linearGradient>
+                <radialGradient id="s5Furnace" cx=".5" cy=".55" r=".55">
+                  <stop offset="0" stop-color="#fff0c8"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".75" stop-color="#ff5a2a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <!-- open sky above the broken roof -->
+              <rect width="360" height="210" fill="url(#sSkyOpen)"/>
+              <g fill="#fff3d0">
+                <circle class="sa-twinkle" cx="34" cy="12" r=".9" opacity=".7"/><circle cx="72" cy="20" r=".7" opacity=".55"/>
+                <circle cx="304" cy="10" r=".9" opacity=".65"/><circle cx="332" cy="24" r=".7" opacity=".5"/>
+              </g>
+              <circle cx="180" cy="24" r="46" fill="url(#sSun)" class="sa-pulse"/>
+              <g class="sa-rays" fill="#fff3c4" opacity=".5">
+                <path d="M180 24 L122 0 H150 Z"/><path d="M180 24 L170 0 H194 Z"/><path d="M180 24 L232 0 H258 Z"/>
+              </g>
+              <circle cx="180" cy="24" r="10.5" fill="#fffbe8"/>
+              <g fill="none" stroke="#ffd7b8" opacity=".55">
+                <ellipse cx="96" cy="30" rx="34" ry="5"/><ellipse cx="126" cy="40" rx="20" ry="3.4"/>
+                <ellipse cx="272" cy="28" rx="38" ry="5.4"/><ellipse cx="246" cy="40" rx="22" ry="3.6"/>
+              </g>
+              <g fill="none" stroke="#2a1436" stroke-width="1.2" stroke-linecap="round" opacity=".75">
+                <path d="M118 24 q3 -3.4 6 0 q3 -3.4 6 0"/><path d="M238 18 q2.6 -3 5.2 0 q2.6 -3 5.2 0"/><path d="M252 30 q2 -2.4 4 0 q2 -2.4 4 0"/>
+              </g>
+              <!-- five strata -->
+              <rect x="24" y="58" width="314" height="24" fill="#06231a"/>
+              <rect x="24" y="82" width="314" height="24" fill="#1b1506"/>
+              <rect x="24" y="106" width="314" height="24" fill="#200a09"/>
+              <rect x="24" y="130" width="314" height="24" fill="#061826"/>
+              <rect x="24" y="154" width="314" height="24" fill="#0f0b26"/>
+              <rect x="24" y="178" width="314" height="32" fill="url(#s5Ground)"/>
+              <!-- zone 05 · void bloom -->
+              <g fill="none" stroke="#63f5b8" stroke-width="1">
+                <path d="M42 80 q10 -16 22 -10 q8 6 0 12" opacity=".5"/>
+                <ellipse cx="74" cy="70" rx="9" ry="4.6" transform="rotate(-28 74 70)" stroke="#d58bff" opacity=".85"/>
+                <ellipse cx="74" cy="70" rx="9" ry="4.6" transform="rotate(28 74 70)" stroke="#d58bff" opacity=".85"/>
+                <ellipse cx="74" cy="70" rx="9" ry="4.6" transform="rotate(90 74 70)" stroke="#d58bff" opacity=".55"/>
+                <path d="M112 64 l5 6 l-5 6 l-5 -6 Z" stroke="#63f5b8" opacity=".75"/>
+                <path d="M132 76 l4 -5 l4 5 l-4 5 Z" stroke="#d58bff" opacity=".6"/>
+              </g>
+              <!-- zone 04 · eclipse cathedral -->
+              <g fill="none" stroke="#ffd166" stroke-width="1">
+                <path d="M46 104 V94 Q46 86 55 84 Q64 86 64 94 V104" opacity=".6"/>
+                <path d="M74 104 V94 Q74 86 83 84 Q92 86 92 94 V104" opacity=".6"/>
+                <path d="M102 104 V94 Q102 86 111 84 Q120 86 120 94 V104" opacity=".45"/>
+                <circle cx="128" cy="96" r="7" fill="#0a0714" stroke="#ffd166" stroke-width="1.1"/>
+                <circle cx="128" cy="96" r="11" stroke="#b48cff" stroke-width=".8" stroke-dasharray="2 3" opacity=".8" class="sa-orbit-rev" style="transform-origin:128px 96px"/>
+              </g>
+              <!-- zone 03 · forge heart -->
+              <g>
+                <path d="M56 128 V116 Q56 108 68 107 Q80 108 80 116 V128 Z" fill="url(#s5Furnace)" opacity=".9"/>
+                <path d="M56 128 V116 Q56 108 68 107 Q80 108 80 116 V128" fill="none" stroke="#ff8a5c" stroke-width="1.1"/>
+                <g fill="none" stroke="#ffb347" stroke-width=".9" stroke-linecap="round" opacity=".65">
+                  <path d="M98 126 h20 M102 120 h12 M96 131 h9"/>
+                </g>
+                <g fill="#ffd166"><circle cx="46" cy="116" r="1" class="sa-twinkle"/><circle cx="114" cy="114" r=".9" class="sa-twinkle" style="animation-delay:-.7s"/><circle cx="96" cy="132" r=".8" opacity=".7"/></g>
+              </g>
+              <!-- zone 02 · reactor core -->
+              <g fill="none" stroke="#45dcff" stroke-width="1">
+                <path d="M38 146 H148" opacity=".35" stroke-dasharray="7 4"/>
+                <circle cx="64" cy="142" r="5.4" opacity=".8"/>
+                <circle cx="64" cy="142" r="1.6" fill="#9ad8ff" stroke="none" class="sa-pulse"/>
+                <circle cx="118" cy="142" r="5.4" opacity=".7"/>
+                <circle cx="118" cy="142" r="1.6" fill="#63ffd2" stroke="none" class="sa-pulse"/>
+                <path d="M40 142 h18 M70 142 h42 M124 142 h26" opacity=".55"/>
+                <path d="M84 150 q4 -4 8 0 q4 -4 8 0 M94 148 q3 -3 6 0" stroke="#63f5b8" opacity=".5"/>
+              </g>
+              <!-- zone 01 · violet monolith -->
+              <g>
+                <path d="M40 176 V160 l5 -5 l5 5 V176 Z" fill="#080614" stroke="#b794ff" stroke-width="1"/>
+                <path d="M70 176 V158 l6 -6 l6 6 V176 Z" fill="#080614" stroke="#b794ff" stroke-width="1"/>
+                <path d="M104 176 V162 l4.4 -4.4 l4.4 4.4 V176 Z" fill="#080614" stroke="#e879f9" stroke-width=".9" opacity=".8"/>
+                <path d="M45 164 V174 M76 163 V174 M108.4 166 V174" stroke="#e879f9" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
+                <g fill="#c4a6ff" opacity=".55"><circle cx="124" cy="162" r="1"/><circle cx="132" cy="168" r=".8"/><circle cx="118" cy="170" r=".8"/><circle cx="88" cy="160" r=".8"/></g>
+              </g>
+              <!-- floor dividers + neon trims -->
+              <g fill="none">
+                <path d="M24 58 H338" stroke="#63f5b8" stroke-width="1.8"/>
+                <path d="M24 82 H338" stroke="#63f5b8" stroke-opacity=".4"/>
+                <path d="M24 82.8 H338" stroke="#ffd166" stroke-width="1.5"/>
+                <path d="M24 106 H338" stroke="#ffd166" stroke-opacity=".35"/>
+                <path d="M24 106.8 H338" stroke="#ff8a5c" stroke-width="1.5"/>
+                <path d="M24 130 H338" stroke="#ff8a5c" stroke-opacity=".35"/>
+                <path d="M24 130.8 H338" stroke="#45dcff" stroke-width="1.5"/>
+                <path d="M24 154 H338" stroke="#45dcff" stroke-opacity=".35"/>
+                <path d="M24 154.8 H338" stroke="#b794ff" stroke-width="1.5"/>
+                <path d="M24 178 H338" stroke="#f0e8ff" stroke-width="1.6"/>
+              </g>
+              <!-- side shaft walls -->
+              <path d="M0 0 H24 V210 H0 Z" fill="#070512"/>
+              <path d="M336 0 H360 V210 H336 Z" fill="#070512"/>
+              <g stroke-opacity=".4" fill="none" stroke-width="1">
+                <path d="M24 58 V210" stroke="#b794ff"/><path d="M336 58 V210" stroke="#b794ff"/>
+              </g>
+              <g fill="#b794ff" opacity=".4">
+                <rect x="9" y="70" width="6" height="1.6"/><rect x="9" y="94" width="6" height="1.6"/><rect x="9" y="118" width="6" height="1.6"/><rect x="9" y="142" width="6" height="1.6"/><rect x="9" y="166" width="6" height="1.6"/>
+                <rect x="345" y="70" width="6" height="1.6"/><rect x="345" y="94" width="6" height="1.6"/><rect x="345" y="118" width="6" height="1.6"/><rect x="345" y="142" width="6" height="1.6"/><rect x="345" y="166" width="6" height="1.6"/>
+              </g>
+              <!-- broken roof lip -->
+              <path d="M24 59 V50 L46 52 L64 44 L84 52 L104 50 L126 58 V62 L106 60 L86 56 L66 60 L48 58 L24 62 Z" fill="#0a0718" stroke="#b794ff" stroke-opacity=".55" stroke-width=".9"/>
+              <path d="M336 59 V50 L314 52 L296 44 L276 52 L256 50 L234 58 V62 L254 60 L274 56 L294 60 L312 58 L336 62 Z" fill="#0a0718" stroke="#b794ff" stroke-opacity=".55" stroke-width=".9"/>
+              <!-- zone labels -->
+              <g class="sa-tag" data-lang="en" text-anchor="end" font-size="6.3" font-weight="600" letter-spacing=".08em">
+                <text x="329" y="73" fill="#63f5b8">05 · VOID</text>
+                <text x="329" y="97" fill="#ffd166">04 · ECLIPSE</text>
+                <text x="329" y="121" fill="#ff9a6e">03 · FORGE</text>
+                <text x="329" y="145" fill="#6fe4ff">02 · REACTOR</text>
+                <text x="329" y="169" fill="#c4a6ff">01 · MONOLITH</text>
+              </g>
+              <g class="sa-tag" data-lang="fa" direction="rtl" text-anchor="start" font-size="6.6" font-weight="600">
+                <text x="329" y="73" fill="#63f5b8">۰۵ · تهی</text>
+                <text x="329" y="97" fill="#ffd166">۰۴ · کسوف</text>
+                <text x="329" y="121" fill="#ff9a6e">۰۳ · کوره</text>
+                <text x="329" y="145" fill="#6fe4ff">۰۲ · راکتور</text>
+                <text x="329" y="169" fill="#c4a6ff">۰۱ · ستون</text>
+              </g>
+              <!-- zigzag climb route through the strata -->
+              <g fill="#0b0918" stroke-width="1">
+                <rect x="146" y="171" width="18" height="3.2" rx="1.2" stroke="#f0e8ff"/>
+                <rect x="192" y="160" width="17" height="3.2" rx="1.2" stroke="#c4a6ff"/>
+                <rect x="162" y="148" width="17" height="3.2" rx="1.2" stroke="#6fe4ff"/>
+                <rect x="200" y="136" width="17" height="3.2" rx="1.2" stroke="#6fe4ff"/>
+                <rect x="166" y="124" width="17" height="3.2" rx="1.2" stroke="#ff9a6e"/>
+                <rect x="202" y="112" width="17" height="3.2" rx="1.2" stroke="#ff9a6e"/>
+                <rect x="162" y="100" width="17" height="3.2" rx="1.2" stroke="#ffd166"/>
+                <rect x="196" y="88" width="17" height="3.2" rx="1.2" stroke="#ffd166"/>
+                <rect x="164" y="76" width="17" height="3.2" rx="1.2" stroke="#63f5b8"/>
+                <rect x="192" y="64" width="17" height="3.2" rx="1.2" stroke="#63f5b8"/>
+                <rect x="170" y="54" width="17" height="3" rx="1.2" stroke="#fff8dc" class="sa-bob"/>
+              </g>
+              <g fill="#fff2ff">
+                <circle class="sa-twinkle" cx="226" cy="60" r="1"/><circle class="sa-twinkle" cx="152" cy="70" r=".8" style="animation-delay:-.6s"/>
+                <circle class="sa-twinkle" cx="232" cy="84" r=".8" style="animation-delay:-1.2s"/>
+              </g>
+              <!-- ground detail -->
+              <g fill="none" stroke="#b794ff" stroke-opacity=".22" stroke-width=".8">
+                <path d="M212 190 h58 M212 198 h96 M240 186 h84 M286 194 h44"/>
+                <path d="M150 186 l8 8 l-8 8 l-8 -8 Z"/><path d="M170 186 l8 8 l-8 8 l-8 -8 Z" opacity=".6"/>
+              </g>
+              <text x="329" y="201" text-anchor="end" class="sa-tag" font-size="6" fill="#f0e8ff" opacity=".6" data-lang="en">START · 000</text>
+              <text x="329" y="201" text-anchor="start" direction="rtl" class="sa-tag" font-size="6" fill="#f0e8ff" opacity=".6" data-lang="fa">شروع · ۰۰۰</text>
+              <!-- the four survivors -->
+              <g class="sa-four">
+                <g transform="translate(42 178)">
+                  <path d="M-3.4 -3 L-3.8 0 M3.4 -3 L3.8 0" stroke="#0b0818" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M-5 -11 Q0 -14 5 -11 L6 -3 H-6 Z" fill="#2b2160" stroke="#c4a6ff" stroke-width=".8"/>
+                  <path d="M-3.6 -11 Q-4 -19 0.6 -22 Q4.4 -18 4.2 -11 Z" fill="#191238" stroke="#c4a6ff" stroke-width=".8"/>
+                  <path d="M0.6 -19 V-13" stroke="#e6d6ff" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M5 -10 L9 -14" stroke="#2b2160" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="9.2" cy="-14.4" r="1.2" fill="#e9a6c8"/>
+                </g>
+                <g transform="translate(62 178)">
+                  <path d="M-3.2 -3 L-3.2 0 M3.2 -3 L3.4 0" stroke="#0a0f1c" stroke-width="2.4" stroke-linecap="round"/>
+                  <rect x="-7.4" y="-12" width="3.6" height="8" rx="1" fill="#1a2c58" stroke="#9ad8ff" stroke-width=".7"/>
+                  <rect x="-4.2" y="-12.4" width="8.4" height="9.6" rx="1.6" fill="#243a6a" stroke="#9ad8ff" stroke-width=".8"/>
+                  <circle cx="0.6" cy="-15" r="3.4" fill="#e3a9c4"/>
+                  <path d="M-3.2 -16 Q-1 -20 4.6 -18.4 L6 -16.4 Z" fill="#16264a" stroke="#9ad8ff" stroke-width=".7"/>
+                  <rect x="0.6" y="-16.2" width="4" height="1.8" rx=".8" fill="#9ad8ff" opacity=".9"/>
+                  <path d="M4.2 -11 L8.4 -14.6" stroke="#243a6a" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(82 178)">
+                  <path d="M-3.4 -3 L-3.4 0 M3.4 -3 L3.6 0" stroke="#0c0a18" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M-5.2 -11 Q0 -14.4 5.2 -11 L6 -3 H-6 Z" fill="#3b2a6e" stroke="#f0a6ff" stroke-width=".8"/>
+                  <circle cx="0.4" cy="-15.4" r="4.4" fill="#5b4a9a" stroke="#f0a6ff" stroke-width=".8"/>
+                  <rect x="-2.8" y="-16.6" width="6.8" height="2.4" rx="1" fill="#f6ddff" opacity=".8"/>
+                  <path d="M-1 -16.4 V-13.4" stroke="#3b2a6e" stroke-width=".8"/>
+                  <path d="M5 -10.4 L9 -6.4" stroke="#3b2a6e" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="9.4" cy="-5.8" r="1.3" fill="#e8a7bd"/>
+                </g>
+                <g transform="translate(102 178)">
+                  <path d="M-3.2 -3 L-3 0 M3.2 -3 L3.4 0" stroke="#0b0816" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="0.4" cy="-15" r="3.3" fill="#e29ab8"/>
+                  <path d="M-5 -11 Q0 -14 5 -11 L5.8 -3 H-5.8 Z" fill="#3d1f52" stroke="#ff7fb0" stroke-width=".8"/>
+                  <path d="M-3.4 -14.8 Q0 -19.4 3.8 -15.6 L4 -14.2 H-3.6 Z" fill="#221538" stroke="#ff7fb0" stroke-width=".7"/>
+                  <path d="M0.4 -19 V-22.2" stroke="#ffd0e6" stroke-width=".8"/>
+                  <circle cx="0.4" cy="-22.6" r="2.6" fill="#ffd166" opacity=".3" class="sa-pulse"/>
+                  <circle cx="0.4" cy="-22.6" r="1.3" fill="#ffe9a8"/>
+                  <path d="M4.6 -10 L8.8 -15.2" stroke="#3d1f52" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="9.1" cy="-15.6" r="1.2" fill="#e29ab8"/>
+                </g>
+              </g>
+              <ellipse cx="74" cy="180" rx="44" ry="2.6" fill="#ffd9a8" opacity=".18"/>
+            </svg>
+          </div>
+          <div class="story-copy">
+            <span class="story-kicker" data-en="05 // FIVE STRATA · 225 FLOORS" data-fa="۰۵ // پنج لایه · ۲۲۵ طبقه" dir="rtl">۰۵ // پنج لایه · ۲۲۵ طبقه</span>
+            <h2 class="story-title">
+              <span class="story-title-fa" lang="fa" dir="rtl" data-lang="fa">پنج لایه تا آزادی</span>
+              <em class="story-title-en" lang="en" dir="ltr" data-lang="en">FOUR SURVIVORS. ONE WAY OUT.</em>
+            </h2>
+            <p class="story-fa" lang="fa" dir="rtl" data-lang="fa">چهار بازمانده باید از پنج منطقه بگذرند — هر ۴۵ طبقه یک منطقه، در مجموع ۲۲۵ طبقه — تا از این فضا بیرون بپرند و آزاد شوند.</p>
+            <p class="story-en" lang="en" dir="ltr" data-lang="en">Four survivors must cross five strata — 45 floors each, 225 in all — climb every zone and break free.</p>
+          </div>
+        </article>
+      </div>
+      <footer class="story-foot" dir="ltr">
+        <button class="story-back" id="story-back" type="button" data-en="BACK" data-fa="قبلی" data-aria-en="Previous page" data-aria-fa="صفحهٔ قبلی" dir="rtl">قبلی</button>
+        <div class="story-dots" id="story-dots" aria-label="صفحه‌های داستان" data-aria-en="Story pages" data-aria-fa="صفحه‌های داستان"></div>
+        <button class="btn btn-primary story-next" id="story-next" type="button">
+          <span id="story-next-fa" data-lang="fa" lang="fa">بعدی</span><small id="story-next-en" data-lang="en" lang="en">NEXT</small>
+        </button>
+      </footer>
+    </section>
+
+    <div class="rotate" id="rotate">
+      <span class="rotate-mark" aria-hidden="true">▯</span>
+      <strong data-en="Hold your phone upright" data-fa="گوشی را عمودی بگیر" dir="rtl">گوشی را عمودی بگیر</strong>
+      <span data-en="This tower was built to be climbed upright." data-fa="این برج برای بالا رفتن ساخته شده." dir="rtl">این برج برای بالا رفتن ساخته شده.</span>
+    </div>
+  </main>
+
+  <script src="js/audio.js?v=20"></script>
+  <script src="js/game.js?v=47"></script>
+  <script type="module" src="js/three-world.js?v=55"></script>
+  <script src="/tracker.js?v=1" defer></script>
+</body>
+</html>
