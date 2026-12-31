@@ -2330,27 +2330,27 @@ body.intro-lock {
    ------------------------------------------------------------------ */
 
 .carousel-slide--otherme {
-  --slide-accent: #dc4662;
+  --slide-accent: #c8aa74;
 }
 
 .carousel-slide--otherme .slide-img {
-  object-position: 50% 42%;
-  filter: saturate(1.08) contrast(1.03) brightness(1.04);
+  object-position: 50% 48%;
+  filter: saturate(1.04) contrast(1.03) brightness(1.03);
 }
 
 .carousel-slide--otherme .slide-shade {
   background:
-    linear-gradient(270deg, rgba(7, 3, 12, 0.88) 0%, rgba(7, 3, 12, 0.6) 32%, rgba(7, 3, 12, 0.04) 64%),
-    linear-gradient(0deg, rgba(5, 3, 10, 0.82) 0%, rgba(5, 3, 10, 0.28) 24%, rgba(5, 3, 10, 0) 46%);
+    linear-gradient(270deg, rgba(6, 5, 4, 0.9) 0%, rgba(6, 5, 4, 0.62) 34%, rgba(6, 5, 4, 0.06) 66%),
+    linear-gradient(0deg, rgba(5, 4, 3, 0.84) 0%, rgba(5, 4, 3, 0.3) 24%, rgba(5, 4, 3, 0) 48%);
 }
 
 .carousel-slide--otherme .slide-kicker {
-  color: rgba(255, 236, 242, 0.8);
+  color: rgba(238, 224, 195, 0.82);
 }
 
 .carousel-slide--otherme .slide-kicker::before {
   background: var(--slide-accent);
-  box-shadow: 0 0 10px rgba(220, 70, 98, 0.55);
+  box-shadow: 0 0 10px rgba(200, 170, 116, 0.5);
 }
 
 .carousel-slide--otherme .slide-title {
@@ -2359,20 +2359,27 @@ body.intro-lock {
   font-weight: 600;
   letter-spacing: 0.09em;
   line-height: 1.15;
-  color: #f6ebef;
+  color: #f2e7cf;
   text-shadow:
-    0 2px 26px rgba(0, 0, 0, 0.55),
-    0 0 28px rgba(220, 70, 98, 0.32);
+    0 2px 26px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(200, 170, 116, 0.28);
+}
+
+.carousel-slide--otherme .slide-title .otherme-accent {
+  color: #cfb27b;
+  text-shadow:
+    0 2px 26px rgba(0, 0, 0, 0.6),
+    0 0 30px rgba(200, 170, 116, 0.36);
 }
 
 .carousel-slide--otherme .slide-line {
   max-width: 29rem;
-  color: rgba(246, 235, 240, 0.8);
+  color: rgba(242, 230, 205, 0.82);
 }
 
 .game-tile--otherme {
-  --tile-accent: #dc4662;
-  --tile-glow: rgba(150, 58, 196, 0.16);
+  --tile-accent: #c8aa74;
+  --tile-glow: rgba(168, 138, 84, 0.14);
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 340px) minmax(0, 1fr) auto;
   align-items: stretch;
@@ -2384,7 +2391,7 @@ body.intro-lock {
   border-color: color-mix(in srgb, var(--tile-accent) 46%, transparent);
   box-shadow:
     0 14px 34px rgba(0, 0, 0, 0.3),
-    0 0 28px rgba(150, 58, 196, 0.12);
+    0 0 28px rgba(168, 138, 84, 0.13);
 }
 
 .game-tile--otherme .game-tile-art {
@@ -2393,18 +2400,18 @@ body.intro-lock {
 }
 
 .game-tile--otherme .game-tile-art::after {
-  background: linear-gradient(90deg, rgba(8, 4, 14, 0.34), rgba(8, 4, 14, 0) 46%);
+  background: linear-gradient(90deg, rgba(6, 5, 3, 0.4), rgba(6, 5, 3, 0.02) 48%);
 }
 
 .game-tile--otherme .game-tile-art img {
-  object-position: 50% 42%;
-  filter: saturate(1.04) contrast(1.03) brightness(0.9);
+  object-position: 50% 48%;
+  filter: saturate(1.04) contrast(1.03) brightness(0.98);
 }
 
 .game-tile--otherme:hover .game-tile-art img,
 .game-tile--otherme:focus-visible .game-tile-art img {
   transform: scale(1.04);
-  filter: saturate(1.1) contrast(1.03) brightness(1.02);
+  filter: saturate(1.08) contrast(1.03) brightness(1.06);
 }
 
 .game-tile--otherme .game-tile-body {
@@ -2422,14 +2429,14 @@ body.intro-lock {
 }
 
 .game-tile--otherme .game-tile-time {
-  color: #e18a99;
+  color: #d6bd8f;
 }
 
 @media (max-width: 760px) {
   .carousel-slide--otherme .slide-shade {
     background:
-      linear-gradient(0deg, rgba(6, 3, 11, 0.95) 0%, rgba(6, 3, 11, 0.74) 42%, rgba(6, 3, 11, 0.06) 78%),
-      linear-gradient(270deg, rgba(6, 3, 11, 0.4) 0%, rgba(6, 3, 11, 0) 62%);
+      linear-gradient(0deg, rgba(5, 4, 3, 0.95) 0%, rgba(5, 4, 3, 0.76) 42%, rgba(5, 4, 3, 0.08) 78%),
+      linear-gradient(270deg, rgba(5, 4, 3, 0.42) 0%, rgba(5, 4, 3, 0) 62%);
   }
 
   .game-tile--otherme {
@@ -2442,7 +2449,7 @@ body.intro-lock {
   }
 
   .game-tile--otherme .game-tile-art img {
-    object-position: 50% 40%;
+    object-position: 50% 48%;
   }
 
   .carousel-slide--otherme .slide-meta {
